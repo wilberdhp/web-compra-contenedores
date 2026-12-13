@@ -1,8 +1,8 @@
 {
   "name": "andinex-wholesale-platform",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Plataforma B2B de comercio mayorista, abastecimiento e importaciones (Fase 2: infraestructura y autenticación)",
+  "description": "Plataforma B2B de comercio mayorista, abastecimiento e importaciones (Fase 3: catálogo comercial)",
   "engines": {
     "bun": ">=1.2.0"
   },
@@ -18,7 +18,9 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "bun prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:dev": "node scripts/dev-db.mjs start",
+    "db:dev:stop": "node scripts/dev-db.mjs stop"
   },
   "prisma": {
     "seed": "bun prisma/seed.ts"
@@ -37,6 +39,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "autoprefixer": "^10.4.21",
+    "embedded-postgres": "^19.0.0-beta.20",
     "eslint": "^9.35.0",
     "eslint-config-next": "^15.5.4",
     "postcss": "^8.5.6",

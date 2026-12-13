@@ -25,3 +25,6 @@ prisma/*.db
 
 # vitest
 coverage/
+
+# postgres embebido de desarrollo
+.devdb/

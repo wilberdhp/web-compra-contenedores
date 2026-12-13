@@ -26,23 +26,32 @@ Aplicación web Full Stack (Next.js + TypeScript + PostgreSQL + Prisma + Better 
 | `main` | — | Descripción del proyecto |
 | `fase-1-analisis-arquitectura` | Fase 1 | Análisis, arquitectura, modelo de datos, reglas de negocio, API, UI/UX, roadmap + prototipo navegable |
 | `fase-2-infraestructura-autenticacion` | Fase 2 | Scaffold Next.js + TS estricto, Better Auth, RBAC, layouts de las 3 áreas, middleware, migración inicial, Docker |
+| `fase-3-catalogo-comercial` | Fase 3 | CRUD de catálogo (productos/categorías/marcas/proveedores), unidades comerciales, listas de precios RN-C06, visibilidad RN-C08, catálogo público con filtros + fichas |
 
-## Ejecutar en local (Fase 2, con Bun)
+## Ejecutar en local (con Bun)
 
 ```bash
 bun install
 cp .env.example .env            # ajusta DATABASE_URL y BETTER_AUTH_SECRET
-docker compose up -d postgres   # PostgreSQL 16 local
-bun run db:migrate              # prisma migrate deploy (migración inicial incluida)
-bun run db:seed                 # roles, permisos, empresas y usuarios demo
+
+# Opción A: PostgreSQL embebido (sin Docker, recomendado para probar rápido)
+bun run db:dev                  # arranca Postgres embebido en :5432 (datos en .devdb/)
+
+# Opción B: Docker
+docker compose up -d postgres
+
+bun run db:migrate              # prisma migrate deploy (migraciones 0001 + 0002 incluidas)
+bun run db:seed                 # RBAC + empresas + 14 productos demo + listas de precios
 bun run dev                     # http://localhost:3000
 ```
 
-**Usuarios demo** (tras el seed): `admin@andinex.demo` (rol ADMIN) y `cliente@andinex.demo` (rol CUSTOMER en Comercial Andina), clave `Andinex#2026`.
+**Usuarios demo** (tras el seed): `admin@andinex.demo` (rol ADMIN) y `cliente@andinex.demo` (rol CUSTOMER en Comercial Andina, con Lista Andina −3 %), clave `Andinex#2026`.
 
 Verificaciones: `bun run typecheck` · `bun run lint` · `bun run test` · `bun run build`. La app completa en producción: `docker compose up --build app` (perfil `full`).
 
 **Criterios de aceptación cumplidos (Fase 2):** registro/login sobre PostgreSQL con Better Auth; RBAC con wildcard para SUPER_ADMIN y matriz por rol (tests); **403 real en servidor** para un usuario solo-CUSTOMER que accede a `/admin`; middleware con comprobación barata de cookie; layouts de las tres áreas con estados vacíos.
+
+**Criterios de aceptación cumplidos (Fase 3):** CRUD completo de catálogo con borrado lógico (RN-C09); búsqueda FTS con índices GIN + filtros combinables con índices FK/precio (migración 0002); resolución de precio RN-C06 **verificada en servidor y en vivo** (lista CUSTOMER de Comercial Andina aplica −3 %: 9,80 → 9,51); visibilidad RN-C08 cambiante desde administración sin tocar código (anónimo ve «Precio a consultar»); snapshots intactos (los ítems históricos no se pierden al archivar productos); tabla de unidades comerciales con equivalencias, volumen y peso en la ficha.
 
 ## Especificaciones (Fase 1)
 
