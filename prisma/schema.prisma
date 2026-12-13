@@ -13,7 +13,8 @@
 // ============================================================================
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
 }
 
 datasource db {
@@ -615,6 +616,8 @@ model Product {
   @@index([brandId])
   @@index([supplierId])
   @@index([status, availableForOrder])
+  @@index([basePrice])
+  @@index([slug])
 }
 
 model ProductImage {
@@ -1395,7 +1398,7 @@ model Payment {
   status            PaymentStatus     @default(PENDING)
   paidAt            DateTime
   reference         String? // nº de transferencia/depósito
-  receiptDocumentId String?           @db.Uuid
+  receiptDocumentId String?
   registeredById    String
   notes             String?
   createdAt         DateTime          @default(now())

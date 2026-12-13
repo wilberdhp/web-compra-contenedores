@@ -969,7 +969,7 @@ CREATE TABLE "Payment" (
     "status" "PaymentStatus" NOT NULL DEFAULT 'PENDING',
     "paidAt" TIMESTAMP(3) NOT NULL,
     "reference" TEXT,
-    "receiptDocumentId" UUID,
+    "receiptDocumentId" TEXT,
     "registeredById" TEXT NOT NULL,
     "notes" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1243,6 +1243,12 @@ CREATE INDEX "Product_supplierId_idx" ON "Product"("supplierId");
 
 -- CreateIndex
 CREATE INDEX "Product_status_availableForOrder_idx" ON "Product"("status", "availableForOrder");
+
+-- CreateIndex
+CREATE INDEX "Product_basePrice_idx" ON "Product"("basePrice");
+
+-- CreateIndex
+CREATE INDEX "Product_slug_idx" ON "Product"("slug");
 
 -- CreateIndex
 CREATE INDEX "ProductImage_productId_idx" ON "ProductImage"("productId");
