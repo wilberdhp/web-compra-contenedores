@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andinex — Plataforma B2B de Abastecimiento e Importaciones</title>
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --primary:#0B3B5C; --primary-600:#12517D; --primary-700:#0A3050; --primary-soft:#EAF1F7;
+  --accent:#E8A33D; --accent-soft:#FBF3E4;
+  --bg:#F4F6F8; --surface:#FFFFFF; --border:#DCE3EA; --text:#1B2733; --text-2:#5A6B7B;
+  --ok:#2E7D5B; --ok-soft:#E6F2EC; --danger:#C0392B; --danger-soft:#FBEAE7;
+  --warn:#B9770E; --warn-soft:#FCF3E3; --info:#2563EB; --info-soft:#E8EFFD;
+  --radius:8px; --radius-s:6px; --shadow:0 1px 3px rgba(16,35,53,.08),0 4px 14px rgba(16,35,53,.06);
+  --font:'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
+img,svg{max-width:100%}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{line-height:1.25}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.muted{color:var(--text-2)}
+.small{font-size:12.5px}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}
+.flex{display:flex;align-items:center;gap:10px}
+.flex-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.right{margin-left:auto}
+hr.sep{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* ============ BUTTONS & BADGES ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:var(--radius-s);
+  padding:9px 16px;font-size:14px;font-weight:600;transition:.15s;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-600)}
+.btn-accent{background:var(--accent);color:#241703}
+.btn-accent:hover{filter:brightness(1.05)}
+.btn-ghost{background:transparent;color:var(--primary);border-color:var(--border)}
+.btn-ghost:hover{background:var(--primary-soft)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{filter:brightness(1.08)}
+.btn-sm{padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
+.badge-ok{background:var(--ok-soft);color:var(--ok)}
+.badge-warn{background:var(--warn-soft);color:var(--warn)}
+.badge-danger{background:var(--danger-soft);color:var(--danger)}
+.badge-info{background:var(--info-soft);color:var(--info)}
+.badge-neutral{background:#ECF0F4;color:var(--text-2)}
+.badge-primary{background:var(--primary-soft);color:var(--primary)}
+
+/* ============ PUBLIC HEADER ============ */
+.topbar{background:var(--primary);color:#fff}
+.topbar .inner{display:flex;align-items:center;gap:18px;max-width:1180px;margin:0 auto;padding:12px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:.3px}
+.logo .mark{width:30px;height:30px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#241703;font-weight:900}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-links a{padding:7px 12px;border-radius:6px;font-size:14px;font-weight:500;color:#D9E5EF}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.12);color:#fff}
+.searchbar{flex:1;min-width:220px;display:flex}
+.searchbar input{flex:1;border:none;border-radius:6px 0 0 6px;padding:9px 12px;outline:none}
+.searchbar button{border:none;background:var(--accent);color:#241703;border-radius:0 6px 6px 0;padding:0 14px;font-weight:700}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-actions .btn{padding:7px 12px;font-size:13px}
+.icon-btn{position:relative;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:6px;width:36px;height:34px;display:grid;place-items:center}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+.dot{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#241703;font-size:10.5px;font-weight:800;border-radius:10px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.role-strip{background:var(--primary-700);color:#BFD3E3;font-size:12.5px}
+.role-strip .inner{max-width:1180px;margin:0 auto;padding:7px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.role-strip select{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 8px;font-size:12.5px}
+.role-strip select option{color:#1B2733}
+
+/* ============ HERO / HOME ============ */
+.hero{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-600) 60%,#1A6FA8 100%);color:#fff;padding:64px 0 72px}
+.hero h1{font-size:clamp(26px,4.5vw,42px);max-width:720px;letter-spacing:-.5px}
+.hero p{margin-top:14px;max-width:640px;color:#D9E5EF;font-size:clamp(14px,2vw,17px)}
+.hero .cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:clamp(18px,4vw,48px);margin-top:40px;flex-wrap:wrap}
+.hero-stats b{font-size:clamp(20px,3vw,28px);display:block}
+.hero-stats span{color:#BFD3E3;font-size:13px}
+.section{padding:44px 0}
+.section h2{font-size:clamp(20px,3vw,26px);margin-bottom:6px}
+.section .sub{color:var(--text-2);margin-bottom:26px;max-width:680px}
+.grid-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 14px;text-align:center;transition:.15s}
+.cat-card:hover{border-color:var(--primary);box-shadow:var(--shadow);transform:translateY(-2px)}
+.cat-card .ic{font-size:26px}
+.cat-card b{display:block;margin-top:8px;font-size:14px}
+.cat-card span{color:var(--text-2);font-size:12px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.step-card .n{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.step-card h3{margin:12px 0 6px;font-size:16px}
+.step-card p{color:var(--text-2);font-size:13.5px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.faq-item summary{padding:15px 18px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';color:var(--primary);font-weight:800}
+.faq-item[open] summary::after{content:'−'}
+.faq-item p{padding:0 18px 16px;color:var(--text-2);font-size:14px}
+footer.site{background:var(--primary-700);color:#BFD3E3;margin-top:20px}
+footer.site .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;padding:40px 0}
+footer.site h4{color:#fff;margin-bottom:12px;font-size:14px}
+footer.site a{display:block;padding:3px 0;font-size:13.5px}
+footer.site a:hover{color:#fff}
+footer.site .base{border-top:1px solid rgba(255,255,255,.15);padding:14px 0;font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ============ PRODUCT CARDS / CATALOG ============ */
+.catalog-layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
+.filters{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:sticky;top:12px}
+.filters h4{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin:14px 0 8px}
+.filters h4:first-child{margin-top:0}
+.filters label{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 0;cursor:pointer}
+.filters select,.filters input[type=number]{width:100%;border:1px solid var(--border);border-radius:var(--radius-s);padding:7px 9px;margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--primary);border-radius:20px;padding:4px 12px;font-size:12.5px;font-weight:600}
+.grid-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.15s;display:flex;flex-direction:column}
+.pcard:hover{box-shadow:var(--shadow);border-color:#B9C8D6}
+.pimg{height:120px;display:grid;place-items:center;font-size:44px}
+.pbody{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column;gap:6px}
+.pbody .sku{color:var(--text-2);font-size:11.5px;letter-spacing:.4px}
+.pbody h3{font-size:14.5px;font-weight:600;min-height:38px}
+.pmeta{font-size:12px;color:var(--text-2);display:grid;gap:2px}
+.pprice{font-size:17px;font-weight:800;color:var(--primary)}
+.pprice .unit{font-size:12px;color:var(--text-2);font-weight:500}
+.pcard .actions{display:flex;gap:8px;padding:0 14px 14px}
+.pcard .actions .btn{flex:1;padding:7px 6px;font-size:12.5px}
+
+/* ============ PRODUCT DETAIL ============ */
+.pd-layout{display:grid;grid-template-columns:1fr 1.35fr;gap:26px;align-items:start}
+.pd-img{border-radius:var(--radius);display:grid;place-items:center;font-size:110px;padding:50px 10px}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.spec-table th,.spec-table td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left}
+.spec-table tr:last-child th,.spec-table tr:last-child td{border-bottom:none}
+.spec-table th{background:#F0F4F8;width:42%;color:var(--text-2);font-weight:600}
+
+/* ============ SHELL (PORTAL / ADMIN) ============ */
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.sidebar{background:var(--primary);color:#D9E5EF;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar .logo{color:#fff;padding:4px 10px 16px}
+.sidebar .grp{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#7E9AB4;padding:14px 10px 6px}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;font-size:13.5px;font-weight:500}
+.sidebar a:hover{background:rgba(255,255,255,.09);color:#fff}
+.sidebar a.active{background:var(--accent);color:#241703;font-weight:700}
+.shell > .menu-toggle{display:none}
+.main{padding:22px 26px;min-width:0}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:21px}
+.breadcrumb{color:var(--text-2);font-size:12.5px;margin-bottom:4px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.kpi .lbl{color:var(--text-2);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.kpi b{font-size:22px;display:block;margin-top:5px;letter-spacing:-.4px}
+.kpi .sub{font-size:11.5px;margin-top:3px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.panel h2{font-size:15.5px;margin-bottom:12px}
+.panel h2 .right{font-size:12.5px;font-weight:500}
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.grid-2even{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.grid-2>*,.grid-2even>*,.builder-layout>*,.catalog-layout>*{min-width:0}
+
+/* ============ TABLES ============ */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.tbl th{background:#F0F4F8;color:var(--text-2);font-size:12px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0}
+.tbl td{padding:10px 12px;border-bottom:1px solid #ECF0F4;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#F7FAFC}
+.tbl .actions-cell{white-space:nowrap;text-align:right}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=search],.toolbar select{border:1px solid var(--border);border-radius:var(--radius-s);padding:8px 11px;background:var(--surface)}
+.toolbar input[type=search]{min-width:200px}
+.pager{display:flex;gap:6px;align-items:center;padding:12px;border-top:1px solid var(--border);font-size:13px;justify-content:flex-end;flex-wrap:wrap}
+.pager button{border:1px solid var(--border);background:var(--surface);border-radius:6px;min-width:30px;padding:5px 9px;font-size:13px}
+.pager button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pager button:disabled{opacity:.45;cursor:default}
+
+/* ============ TIMELINE / METER / STATES ============ */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 16px}
+.tl-item:last-child{padding-bottom:2px}
+.tl-item .pt{position:absolute;left:-26px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:grid;place-items:center;font-size:10px;color:var(--text-2)}
+.tl-item.done .pt{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl-item.current .pt{background:var(--primary);border-color:var(--primary);color:#fff}
+.tl-item b{font-size:13.5px}
+.tl-item .t{color:var(--text-2);font-size:12px}
+.meter{height:14px;background:#E8EDF2;border-radius:8px;overflow:hidden;position:relative}
+.meter>i{display:block;height:100%;border-radius:8px;background:var(--ok);transition:width .3s}
+.meter>i.warn{background:var(--warn)}
+.meter>i.over{background:var(--danger)}
+.meter-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--primary)}
+.warn-box{border:1px solid #EAD9AE;background:var(--warn-soft);color:#7A5207;border-radius:var(--radius-s);padding:10px 13px;font-size:13px;margin-top:10px;display:flex;gap:9px}
+.danger-box{border:1px solid #EFC2BC;background:var(--danger-soft);color:#8E2A1F;border-radius:var(--radius-s);padding:10px 13px;font-size:13px;margin-top:10px;display:flex;gap:9px}
+.ok-box{border:1px solid #BEDFD1;background:var(--ok-soft);color:#1F5C42;border-radius:var(--radius-s);padding:10px 13px;font-size:13px;margin-top:10px;display:flex;gap:9px}
+.empty{border:1.5px dashed var(--border);border-radius:var(--radius);padding:38px 20px;text-align:center;color:var(--text-2)}
+.empty .ic{font-size:34px;margin-bottom:8px}
+.empty b{color:var(--text)}
+
+/* ============ FORMS ============ */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12.5px;font-weight:600;color:var(--text-2)}
+.field input,.field select,.field textarea{border:1px solid var(--border);border-radius:var(--radius-s);padding:9px 11px;background:var(--surface);outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary-600)}
+.field .err{color:var(--danger);font-size:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.form-grid .full{grid-column:1/-1}
+.radio-row{display:flex;gap:14px;flex-wrap:wrap}
+.radio-row label{display:flex;align-items:center;gap:6px;font-size:13.5px;border:1px solid var(--border);padding:8px 14px;border-radius:var(--radius-s);cursor:pointer;background:var(--surface)}
+.radio-row input:checked+span{font-weight:700;color:var(--primary)}
+
+/* ============ MODAL / TOAST ============ */
+.modal-bg{position:fixed;inset:0;background:rgba(10,25,40,.55);display:grid;place-items:center;z-index:60;padding:16px}
+.modal{background:var(--surface);border-radius:12px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto}
+.modal h2{font-size:18px;margin-bottom:4px}
+.modal .sub{color:var(--text-2);font-size:13.5px;margin-bottom:18px}
+.demo-user{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s;width:100%;background:var(--surface);text-align:left}
+.demo-user:hover{border-color:var(--primary);background:var(--primary-soft)}
+.demo-user .av{width:38px;height:38px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:800}
+.demo-user b{display:block;font-size:14px}
+.demo-user span{color:var(--text-2);font-size:12.5px}
+#toasts{position:fixed;bottom:18px;right:18px;z-index:70;display:flex;flex-direction:column;gap:9px;max-width:min(92vw,380px)}
+.toast{background:#12222F;color:#fff;border-radius:8px;padding:12px 16px;font-size:13.5px;box-shadow:var(--shadow);display:flex;gap:9px;animation:tin .25s}
+.toast.ok{border-left:4px solid var(--ok)}
+.toast.err{border-left:4px solid var(--danger)}
+.toast.warn{border-left:4px solid var(--warn)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+
+/* ============ CONTAINER BUILDER ============ */
+.builder-layout{display:grid;grid-template-columns:1.5fr .9fr;gap:18px;align-items:start}
+.type-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.type-card{border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;background:var(--surface);text-align:center}
+.type-card.sel{border-color:var(--primary);background:var(--primary-soft)}
+.type-card b{display:block;font-size:14px}
+.type-card span{display:block;font-size:11.5px;color:var(--text-2)}
+.occ-num{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.progress-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-2);margin-top:4px}
+
+/* ============ CHARTS ============ */
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-2);margin-top:8px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:960px){
+  .catalog-layout,.pd-layout,.builder-layout{grid-template-columns:1fr}
+  .filters{position:static}
+  .grid-2,.grid-2even{grid-template-columns:1fr}
+  footer.site .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr;display:block}
+  .sidebar{position:fixed;left:0;top:0;width:250px;z-index:50;transform:translateX(-100%);transition:.2s;height:100vh}
+  .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .menu-toggle{display:inline-flex;position:fixed;bottom:16px;right:16px;z-index:55;background:var(--primary);color:#fff;border:none;border-radius:50%;width:52px;height:52px;font-size:22px;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;justify-content:center}
+  .main{padding:18px 14px 80px}
+}
+@media (max-width:640px){
+  .topbar .inner{gap:10px}
+  .nav-links{order:4;width:100%;justify-content:flex-start}
+  .searchbar{order:3;width:100%}
+  footer.site .cols{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 52px}
+  .pd-img{font-size:70px;padding:30px 10px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts"></div>
+<div id="modal-root"></div>
+<script>
+'use strict';
+/* =====================================================================
+   Andinex — Prototipo funcional B2B (autocontenido, sin dependencias)
+   Sitio público + Portal de clientes + Panel administrativo.
+   Los datos son de demostración y se persisten en localStorage.
+   ===================================================================== */
+
+/* ---------- Utilidades ---------- */
+const FT3_M3 = 0.0283168;                 // 1 ft³ en m³
+const $fmt = new Intl.NumberFormat('es', { style: 'currency', currency: 'USD' });
+const $n2 = new Intl.NumberFormat('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const $n1 = new Intl.NumberFormat('es', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const $n0 = new Intl.NumberFormat('es', { maximumFractionDigits: 0 });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = v => $fmt.format(v);
+const vol3 = m3 => $n2.format(m3) + ' m³';
+const volFt = m3 => $n1.format(m3 / FT3_M3) + ' ft³';
+const kg = v => $n1.format(v) + ' kg';
+const fdate = iso => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric' });
+const fdatetime = iso => new Date(iso).toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const byId = (arr, id) => arr.find(x => x.id === id);
+const uid = () => 'x' + Math.random().toString(36).slice(2, 9);
+const nowISO = () => new Date().toISOString();
+
+/* ---------- Semilla: configuración, catálogo ---------- */
+const SEED = {};
+SEED.settings = {
+  priceVisibility: 'APPROVED_ONLY',        // PUBLIC | REGISTERED | APPROVED_ONLY
+  companyName: 'Andinex Global Supply S.A.',
+  currencyBase: 'USD',
+  orderPrefixYear: 2026
+};
+SEED.categories = [
+  { id: 'electro', name: 'Electrodomésticos', icon: '🔌', count: 0 },
+  { id: 'cocina', name: 'Cocina y Hogar', icon: '🍳', count: 0 },
+  { id: 'herramientas', name: 'Herramientas', icon: '🛠️', count: 0 },
+  { id: 'iluminacion', name: 'Iluminación', icon: '💡', count: 0 },
+  { id: 'textil', name: 'Textil y Calzado', icon: '👟', count: 0 },
+  { id: 'juguetes', name: 'Juguetes', icon: '🧸', count: 0 },
+  { id: 'aseo', name: 'Aseo y Limpieza', icon: '🧴', count: 0 },
+  { id: 'plastico', name: 'Plásticos y Organización', icon: '📦', count: 0 }
+];
+SEED.brands = [
+  { id: 'b1', name: 'AirPro' }, { id: 'b2', name: 'MaxHome' }, { id: 'b3', name: 'ToolMaster' },
+  { id: 'b4', name: 'LumiTech' }, { id: 'b5', name: 'UrbanStep' }, { id: 'b6', name: 'KidLearn' },
+  { id: 'b7', name: 'CleanMax' }, { id: 'b8', name: 'OrganiX' }
+];
+SEED.suppliers = [
+  { id: 's1', code: 'SUP-GZ-001', name: 'Guangzhou HomeTech Co.', country: 'China', city: 'Guangzhou', lead: 45, status: 'ACTIVE', terms: '30% anticipo / 70% contra BL' },
+  { id: 's2', code: 'SUP-NB-002', name: 'Ningbo KitchenWorks', country: 'China', city: 'Ningbo', lead: 32, status: 'ACTIVE', terms: 'Carta de crédito' },
+  { id: 's3', code: 'SUP-SZ-003', name: 'Shenzhen ToolWorks', country: 'China', city: 'Shenzhen', lead: 30, status: 'ACTIVE', terms: '30% anticipo' },
+  { id: 's4', code: 'SUP-SZ-004', name: 'Bright Electrical Ltd.', country: 'China', city: 'Shenzhen', lead: 25, status: 'ACTIVE', terms: 'Contra documento' },
+  { id: 's5', code: 'SUP-QD-005', name: 'Qingdao Textile Union', country: 'China', city: 'Qingdao', lead: 30, status: 'ACTIVE', terms: '30% anticipo' },
+  { id: 's6', code: 'SUP-YW-006', name: 'Yiwu General Trading', country: 'China', city: 'Yiwu', lead: 24, status: 'ACTIVE', terms: 'Contra embarque' }
+];
+SEED.containerTypes = [
+  { id: '20FT', name: '20 ft Dry', nominal: 33.2, plan: 28.0, payload: 28200, dims: '5,90 × 2,35 × 2,39 m' },
+  { id: '40FT', name: '40 ft Dry', nominal: 67.7, plan: 60.0, payload: 26700, dims: '12,03 × 2,35 × 2,39 m' },
+  { id: '40HC', name: '40 ft High Cube', nominal: 76.4, plan: 68.0, payload: 28600, dims: '12,03 × 2,35 × 2,69 m' }
+];
+/* Producto: precio unitario, unidades por bulto, precio por bulto,
+   volumen y peso por bulto (ft³/kg), mínimo de compra (en bultos). */
+SEED.products = [
+  { id: 'p1', sku: 'ELE-FRD-002', name: 'Freidora de aire 5 L digital', cat: 'electro', brand: 'b1', sup: 's1', price: 24.50, upb: 2, bulkPrice: 49.00, volFt3: 2.85, wKg: 9.5, dims: '46 × 30 × 32 cm', moq: 5, lead: 45, stock: 260, icon: '🍟', color: '#EAF1F7',
+    desc: 'Freidora de aire con control digital de temperatura, temporizador y canasta antiadherente de 5 litros. Ideal para retailers de electrodomésticos de hogar.',
+    feats: { 'Potencia': '1500 W', 'Capacidad': '5 L', 'Programas': '8 preajustes', 'Certificación': 'CE / RoHS' } },
+  { id: 'p2', sku: 'ELE-LIC-011', name: 'Licuadora industrial 2 L', cat: 'electro', brand: 'b1', sup: 's1', price: 18.20, upb: 4, bulkPrice: 72.80, volFt3: 3.6, wKg: 12.4, dims: '42 × 28 × 30 cm', moq: 5, lead: 45, stock: 340, icon: '🥤', color: '#EAF1F7',
+    desc: 'Licuadora de uso intensivo con motor de cobre, vaso de acero inoxidable y 2 velocidades + pulso. Pensada para gastronomía y comercio mayorista.',
+    feats: { 'Potencia': '1200 W', 'Vaso': '2 L acero', 'Velocidades': '2 + pulso', 'Certificación': 'CE' } },
+  { id: 'p3', sku: 'ELE-MIC-007', name: 'Microondas 25 L', cat: 'electro', brand: 'b2', sup: 's1', price: 38.90, upb: 1, bulkPrice: 38.90, volFt3: 4.1, wKg: 11.0, dims: '48 × 40 × 30 cm', moq: 10, lead: 40, stock: 85, icon: '📺', color: '#EAF1F7',
+    desc: 'Horno microondas de 25 litros con panel digital y 6 niveles de potencia. Empaque individual reforzado para contenedor.',
+    feats: { 'Capacidad': '25 L', 'Potencia': '900 W', 'Panel': 'Digital', 'Certificación': 'CE / FCC' } },
+  { id: 'p4', sku: 'COC-SET-105', name: 'Set de ollas acero inox. 8 pzas', cat: 'cocina', brand: 'b2', sup: 's2', price: 31.00, upb: 2, bulkPrice: 62.00, volFt3: 2.4, wKg: 8.6, dims: '40 × 26 × 24 cm', moq: 5, lead: 32, stock: 150, icon: '🍲', color: '#FBF3E4',
+    desc: 'Juego de 8 piezas en acero inoxidable con base triple. Caja de exhibición lista para góndola.',
+    feats: { 'Piezas': '8', 'Material': 'Acero inox.', 'Base': 'Triple capa', 'Certificación': 'LFGB' } },
+  { id: 'p5', sku: 'COC-CUC-210', name: 'Cocina de gas 4 hornallas', cat: 'cocina', brand: 'b2', sup: 's2', price: 42.80, upb: 1, bulkPrice: 42.80, volFt3: 5.9, wKg: 24.0, dims: '55 × 55 × 15 cm', moq: 8, lead: 35, stock: 60, icon: '🔥', color: '#FBF3E4',
+    desc: 'Cocina de gas de 4 hornallas con horno y parrilla esmaltada. Embalaje de exportación reforzado.',
+    feats: { 'Hornallas': '4', 'Horno': 'Sí', 'Encendido': 'Automático', 'Certificación': 'CE' } },
+  { id: 'p6', sku: 'HER-TAL-330', name: 'Taladro percutor 800 W', cat: 'herramientas', brand: 'b3', sup: 's3', price: 16.90, upb: 10, bulkPrice: 169.00, volFt3: 4.2, wKg: 22.0, dims: '45 × 34 × 28 cm', moq: 3, lead: 30, stock: 400, icon: '🔧', color: '#E8EFFD',
+    desc: 'Taladro percutor de 800 W con maletín, juego de brocas y mango auxiliar. Caja maestra de 10 unidades.',
+    feats: { 'Potencia': '800 W', 'Mandril': '13 mm', 'Incluye': 'Maletín + brocas', 'Certificación': 'CE / GS' } },
+  { id: 'p7', sku: 'HER-MEC-118', name: 'Maletín herramientas 108 pzas', cat: 'herramientas', brand: 'b3', sup: 's3', price: 22.40, upb: 3, bulkPrice: 67.20, volFt3: 3.1, wKg: 14.5, dims: '40 × 30 × 26 cm', moq: 4, lead: 30, stock: 180, icon: '🧰', color: '#E8EFFD',
+    desc: 'Set completo de 108 piezas de acero cromo-vanadio en maletín rígido. Alta rotación en ferreterías.',
+    feats: { 'Piezas': '108', 'Material': 'Cr-V', 'Maletín': 'Rígido', 'Certificación': 'CE' } },
+  { id: 'p8', sku: 'ILU-LED-450', name: 'Panel LED 36 W 60×60', cat: 'iluminacion', brand: 'b4', sup: 's4', price: 6.85, upb: 20, bulkPrice: 137.00, volFt3: 5.5, wKg: 16.0, dims: '62 × 62 × 14 cm', moq: 5, lead: 25, stock: 900, icon: '💡', color: '#FCF3E3',
+    desc: 'Panel LED empotrable de 60×60 cm, luz fría/neutra, driver incluido. Caja maestra de 20 paneles.',
+    feats: { 'Potencia': '36 W', 'Flujo': '3600 lm', 'Vida útil': '30.000 h', 'Certificación': 'CE / RoHS' } },
+  { id: 'p9', sku: 'ILU-FOC-070', name: 'Lámpara LED 9 W E27', cat: 'iluminacion', brand: 'b4', sup: 's4', price: 0.62, upb: 100, bulkPrice: 62.00, volFt3: 1.8, wKg: 7.2, dims: '40 × 30 × 25 cm', moq: 2, lead: 25, stock: 5000, icon: '🔆', color: '#FCF3E3',
+    desc: 'Lámpara bulb LED 9 W E27 luz cálida. Blíster individual, caja maestra de 100 unidades.',
+    feats: { 'Potencia': '9 W', 'Rosca': 'E27', 'Color': 'Cálida 3000K', 'Certificación': 'CE' } },
+  { id: 'p10', sku: 'TEX-ZAP-501', name: 'Calzado deportivo unisex', cat: 'textil', brand: 'b5', sup: 's5', price: 8.30, upb: 12, bulkPrice: 96.00, volFt3: 3.8, wKg: 13.0, dims: '55 × 35 × 32 cm', moq: 6, lead: 35, stock: 720, icon: '👟', color: '#E6F2EC',
+    desc: 'Zapatilla deportiva unisex con suela EVA, talle 35-44 surtido por caja. Precio por bulto con descuento incluido.',
+    feats: { 'Talles': '35–44', 'Suela': 'EVA', 'Surtido': '12 pares/caja', 'Certificación': '—' } },
+  { id: 'p11', sku: 'TEX-TOH-620', name: 'Toalla 100% algodón 500 g', cat: 'textil', brand: 'b5', sup: 's5', price: 2.15, upb: 24, bulkPrice: 51.60, volFt3: 2.2, wKg: 12.8, dims: '48 × 38 × 30 cm', moq: 5, lead: 30, stock: 1200, icon: '🧺', color: '#E6F2EC',
+    desc: 'Toalla de baño 500 g/m² en algodón peinado, colores surtidos. Paquete de 24 unidades.',
+    feats: { 'Gramaje': '500 g/m²', 'Material': '100% algodón', 'Medida': '70 × 140 cm', 'Certificación': 'OEKO-TEX' } },
+  { id: 'p12', sku: 'JUG-BLO-833', name: 'Bloques didácticos 120 pzas', cat: 'juguetes', brand: 'b6', sup: 's6', price: 5.40, upb: 12, bulkPrice: 64.80, volFt3: 2.9, wKg: 11.4, dims: '46 × 36 × 34 cm', moq: 4, lead: 40, stock: 480, icon: '🧱', color: '#FBEAE7',
+    desc: 'Set de bloques de construcción de 120 piezas con estuche. Certificado para mayores de 3 años.',
+    feats: { 'Piezas': '120', 'Edad': '+3 años', 'Estuche': 'Con asa', 'Certificación': 'EN71' } },
+  { id: 'p13', sku: 'ASE-DEJ-190', name: 'Detergente líquido 3 L', cat: 'aseo', brand: 'b7', sup: 's6', price: 3.25, upb: 6, bulkPrice: 19.50, volFt3: 2.6, wKg: 20.4, dims: '40 × 30 × 28 cm', moq: 10, lead: 24, stock: 1500, icon: '🧴', color: '#ECF0F4',
+    desc: 'Detergente líquido multiuso de 3 litros con fragancia. Caja de 6 unidades, mercancía no peligrosa.',
+    feats: { 'Volumen': '3 L', 'Fragancia': 'Lavanda', 'Caja': '6 unidades', 'Certificación': '—' } },
+  { id: 'p14', sku: 'PLA-ORG-415', name: 'Organizador apilable 5 pzas', cat: 'plastico', brand: 'b8', sup: 's6', price: 4.10, upb: 6, bulkPrice: 24.60, volFt3: 4.4, wKg: 9.8, dims: '52 × 40 × 36 cm', moq: 5, lead: 22, stock: 600, icon: '🗄️', color: '#ECF0F4',
+    desc: 'Set de 5 organizadores apilables de polipropileno con tapa transparente.',
+    feats: { 'Piezas': '5', 'Material': 'PP', 'Apilable': 'Sí', 'Certificación': '—' } }
+];
+/* Productos por categoría (contadores) */
+SEED.categories.forEach(c => { c.count = SEED.products.filter(p => p.cat === c.id).length; });
+
+/* ---------- Semilla: empresas, usuarios ---------- */
+SEED.companies = [
+  { id: 'c1', legalName: 'Comercial Andina S.A.', tradeName: 'Comercial Andina', taxId: 'AR-30-71234567-9', country: 'Argentina', city: 'Buenos Aires', email: 'compras@comandina.com.ar', phone: '+54 11 4700-2210', status: 'APPROVED', terms: '30 días fecha factura', discountPct: 2, approvedAt: '2026-03-12',
+    addresses: [
+      { id: 'a1', label: 'Depósito central', line1: 'Av. Cancillería 1420', city: 'Buenos Aires', postal: 'C1426', isDefault: true },
+      { id: 'a2', label: 'Sucursal Córdoba', line1: 'Ruta 9 km 812, Pque. Ind. Ferreyra', city: 'Córdoba', postal: 'X5021', isDefault: false }
+    ],
+    contacts: [{ name: 'Carlos Mendoza', role: 'Gerente de Compras', email: 'cmendoza@comandina.com.ar', phone: '+54 11 4700-2210 int. 12' }] },
+  { id: 'c2', legalName: 'Distribuidora Norte Ltda.', tradeName: 'Distribuidora Norte', taxId: 'CL-76.543.210-8', country: 'Chile', city: 'Santiago', email: 'abastecimiento@dnorte.cl', phone: '+56 2 2870-4500', status: 'APPROVED', terms: '15 días fecha factura', discountPct: 0, approvedAt: '2026-05-02',
+    addresses: [{ id: 'a3', label: 'Bodega Quilicura', line1: 'Av. Americo Vespucio 0510', city: 'Quilicura', postal: '8660000', isDefault: true }],
+    contacts: [{ name: 'María Fuentes', role: 'Jefa de Abastecimiento', email: 'mfuentes@dnorte.cl', phone: '+56 2 2870-4500 int. 7' }] },
+  { id: 'c3', legalName: 'Importadora del Valle S.R.L.', tradeName: 'Del Valle', taxId: 'AR-30-70987654-1', country: 'Argentina', city: 'Mendoza', email: 'info@delvalle.com.ar', phone: '+54 261 429-8830', status: 'PENDING', terms: 'Contado', discountPct: 0, approvedAt: null,
+    addresses: [{ id: 'a4', label: 'Principal', line1: 'Acceso Este 2200', city: 'Guaymallén', postal: 'M5521', isDefault: true }],
+    contacts: [{ name: 'Jorge Paredes', role: 'Socio', email: 'jparedes@delvalle.com.ar', phone: '+54 261 429-8830' }] }
+];
+SEED.users = [
+  { id: 'u1', name: 'Ana Ríos', email: 'admin@andinex.demo', role: 'admin', company: null, title: 'Administradora' },
+  { id: 'u2', name: 'Diego Torres', email: 'ventas@andinex.demo', role: 'sales', company: null, title: 'Ejecutivo comercial' },
+  { id: 'u3', name: 'Carlos Mendoza', email: 'cmendoza@comandina.com.ar', role: 'customer', company: 'c1', title: 'Gerente de Compras' },
+  { id: 'u4', name: 'María Fuentes', email: 'mfuentes@dnorte.cl', role: 'customer', company: 'c2', title: 'Jefa de Abastecimiento' }
+];
+
+/* ---------- Semilla: comercio, logística, finanzas ---------- */
+const r2 = v => Math.round(v * 100) / 100;
+const r3 = v => Math.round(v * 1000) / 1000;
+const r4 = v => Math.round(v * 10000) / 10000;
+
+/* Ítem con snapshot (idéntico al modelo OrderItem del esquema) */
+function mkItem(productId, unitType, qty) {
+  const p = byId(SEED.products, productId);
+  const units = unitType === 'BULK' ? qty * p.upb : qty;
+  const unitPrice = unitType === 'BULK' ? r4(p.bulkPrice / p.upb) : p.price;
+  return {
+    productId, sku: p.sku, name: p.name, icon: p.icon,
+    unitType, unitsPerPack: unitType === 'BULK' ? p.upb : 1,
+    qty, units, unitPrice, lineTotal: r2(units * unitPrice),
+    volM3: r4(units * (p.volFt3 * FT3_M3 / p.upb)),
+    wKg: r3(units * (p.wKg / p.upb))
+  };
+}
+function mkTotals(items) {
+  return {
+    subtotal: r2(items.reduce((a, i) => a + i.lineTotal, 0)),
+    volumeM3: r4(items.reduce((a, i) => a + i.volM3, 0)),
+    weightKg: r3(items.reduce((a, i) => a + i.wKg, 0))
+  };
+}
+function mkOrder(id, code, companyId, origin, items, extra) {
+  const t = mkTotals(items);
+  return Object.assign({ id, code, companyId, origin, items, subtotal: t.subtotal, volumeM3: t.volumeM3, weightKg: t.weightKg, currency: 'USD' }, extra);
+}
+function hist(from, to, by, note, at) { return { from, to, by, note, at }; }
+
+SEED.orders = [
+  mkOrder('o142', 'ORD-2026-0142', 'c1', 'FROM_QUOTATION',
+    [mkItem('p1', 'BULK', 10), mkItem('p4', 'BULK', 8)],
+    { status: 'CONFIRMED', quotationCode: 'COT-2026-028', deliveryAddressId: 'a1', terms: '30 días', createdAt: '2026-11-20',
+      history: [
+        hist('DRAFT', 'SUBMITTED', 'u3', 'Solicitud desde carrito', '2026-11-20 09:41'),
+        hist('SUBMITTED', 'UNDER_REVIEW', 'u2', 'Revisión comercial', '2026-11-20 11:05'),
+        hist('UNDER_REVIEW', 'QUOTED', 'u2', 'Cotización COT-2026-028 emitida', '2026-11-21 10:12'),
+        hist('QUOTED', 'PENDING_ACCEPTANCE', 'u2', 'Pendiente de aceptación del cliente', '2026-11-21 10:15'),
+        hist('PENDING_ACCEPTANCE', 'CONFIRMED', 'u3', 'Cliente aceptó cotización', '2026-11-22 16:30'),
+        hist('CONFIRMED', 'PROCESSING', 'u1', 'Entrada a preparación', '2026-11-23 08:00'),
+        hist('PROCESSING', 'CONFIRMED', 'u1', 'Nota interna: listado para consolidación', '2026-11-26 09:20')
+      ] }),
+  mkOrder('o155', 'ORD-2026-0155', 'c1', 'DIRECT',
+    [mkItem('p6', 'BULK', 12), mkItem('p8', 'BULK', 6), mkItem('p10', 'BULK', 10)],
+    { status: 'IN_TRANSIT', shipmentCode: 'SHT-2026-021', deliveryAddressId: 'a1', terms: '30 días', createdAt: '2026-11-28',
+      history: [
+        hist('DRAFT', 'SUBMITTED', 'u3', 'Pedido directo desde catálogo', '2026-11-28 14:22'),
+        hist('SUBMITTED', 'UNDER_REVIEW', 'u2', '', '2026-11-28 15:40'),
+        hist('UNDER_REVIEW', 'CONFIRMED', 'u1', 'Stock proveedor confirmado', '2026-11-29 10:10'),
+        hist('CONFIRMED', 'PROCESSING', 'u1', 'Preparación en origen', '2026-11-30 08:45'),
+        hist('PROCESSING', 'IN_LOGISTICS', 'u1', 'Asignado a CNF-40HC-0091', '2026-12-01 12:00'),
+        hist('IN_LOGISTICS', 'IN_TRANSIT', 'u1', 'Contenedor embarcado', '2026-12-05 17:30')
+      ] }),
+  mkOrder('o161', 'ORD-2026-0161', 'c2', 'DIRECT',
+    [mkItem('p9', 'BULK', 15), mkItem('p13', 'BULK', 20)],
+    { status: 'SUBMITTED', deliveryAddressId: 'a3', terms: '15 días', createdAt: '2026-12-10',
+      history: [hist('DRAFT', 'SUBMITTED', 'u4', 'Pedido desde catálogo', '2026-12-10 11:02')] }),
+  mkOrder('o168', 'ORD-2026-0168', 'c1', 'DIRECT',
+    [mkItem('p11', 'BULK', 12), mkItem('p14', 'BULK', 10)],
+    { status: 'DELIVERED', deliveryAddressId: 'a2', terms: '30 días', createdAt: '2026-10-15', deliveredAt: '2026-12-02',
+      history: [
+        hist('DRAFT', 'SUBMITTED', 'u3', '', '2026-10-15 10:00'),
+        hist('SUBMITTED', 'UNDER_REVIEW', 'u2', '', '2026-10-15 13:30'),
+        hist('UNDER_REVIEW', 'CONFIRMED', 'u1', '', '2026-10-16 09:15'),
+        hist('CONFIRMED', 'PROCESSING', 'u1', '', '2026-10-17 08:00'),
+        hist('PROCESSING', 'IN_LOGISTICS', 'u1', 'Envío SHT-2026-018', '2026-10-20 14:00'),
+        hist('IN_LOGISTICS', 'IN_TRANSIT', 'u1', '', '2026-10-26 18:00'),
+        hist('IN_TRANSIT', 'DELIVERED', 'u1', 'Entrega completa en sucursal Córdoba', '2026-12-02 11:20')
+      ] })
+];
+
+SEED.quotations = [
+  { id: 'q28', code: 'COT-2026-028', companyId: 'c1', status: 'ACCEPTED', validUntil: '2026-12-01', createdAt: '2026-11-21', sentAt: '2026-11-21', acceptedAt: '2026-11-22',
+    items: [mkItem('p1', 'BULK', 10), mkItem('p4', 'BULK', 8)], extraCharges: 180, conditions: 'Incoterm FOB Ningbo. Pago 30% anticipo, 70% contra copia de BL. Vigencia de precios hasta la fecha indicada.',
+    version: 1 },
+  { id: 'q31', code: 'COT-2026-031', companyId: 'c1', status: 'SENT', validUntil: '2027-01-15', createdAt: '2026-12-05', sentAt: '2026-12-05',
+    items: [mkItem('p2', 'BULK', 10), mkItem('p5', 'BULK', 6), mkItem('p7', 'BULK', 8)], extraCharges: 350, conditions: 'Incoterm FOB Ningbo. Pago 30% anticipo, 70% contra copia de BL. Logística estimada: 40–45 días puerta a puerta.',
+    version: null },
+  { id: 'q29', code: 'COT-2026-029', companyId: 'c2', status: 'SENT', validUntil: '2026-12-24', createdAt: '2026-12-08', sentAt: '2026-12-08',
+    items: [mkItem('p12', 'BULK', 10)], extraCharges: 120, conditions: 'Incoterm FOB Ningbo. Pago 100% contra embarque.',
+    version: null }
+];
+SEED.quotations.forEach(q => { const t = mkTotals(q.items); q.subtotal = t.subtotal; q.volumeM3 = t.volumeM3; q.weightKg = t.weightKg; q.total = r2(t.subtotal + (q.extraCharges || 0)); });
+
+SEED.shipments = [
+  { id: 'sh21', code: 'SHT-2026-021', companyId: 'c1', status: 'IN_TRANSIT', carrier: 'OceanLine Shipping', containerCode: 'CNF-40HC-0091',
+    origin: 'Ningbo, China', destination: 'Buenos Aires, Argentina', etd: '2026-12-05', eta: '2027-01-18',
+    orders: ['ORD-2026-0155'], volumeM3: SEED.orders.find(o => o.id === 'o155').volumeM3, weightKg: SEED.orders.find(o => o.id === 'o155').weightKg,
+    events: [
+      { status: 'PREPARATION', at: '2026-12-01 09:00', location: 'Ningbo', desc: 'Mercadería en depósito del proveedor' },
+      { status: 'CONSOLIDATION', at: '2026-12-02 14:30', location: 'Ningbo', desc: 'Consolidación con mercancía de otros clientes' },
+      { status: 'LOADING', at: '2026-12-03 10:15', location: 'Puerto de Ningbo', desc: 'Carga en contenedor CNF-40HC-0091' },
+      { status: 'DEPARTURE', at: '2026-12-05 17:30', location: 'Puerto de Ningbo', desc: 'Zarpó del buque OceanPacific 12' },
+      { status: 'IN_TRANSIT', at: '2026-12-06 08:00', location: 'Océano Pacífico', desc: 'En ruta con ETA estimada' }
+    ] },
+  { id: 'sh18', code: 'SHT-2026-018', companyId: 'c2', status: 'DELIVERED', carrier: 'Pacific Star Lines', containerCode: 'CNF-20FT-0087',
+    origin: 'Qingdao, China', destination: 'Santiago, Chile', etd: '2026-10-26', eta: '2026-11-22',
+    orders: ['ORD-2026-0168'], volumeM3: SEED.orders.find(o => o.id === 'o168').volumeM3, weightKg: SEED.orders.find(o => o.id === 'o168').weightKg,
+    events: [
+      { status: 'PREPARATION', at: '2026-10-20 08:00', location: 'Qingdao', desc: 'Preparación de carga' },
+      { status: 'LOADING', at: '2026-10-24 09:00', location: 'Puerto de Qingdao', desc: 'Contenedor CNF-20FT-0087 sellado' },
+      { status: 'DEPARTURE', at: '2026-10-26 16:00', location: 'Puerto de Qingdao', desc: 'Salida del buque' },
+      { status: 'IN_TRANSIT', at: '2026-10-28 07:00', location: 'Océano Pacífico', desc: 'En tránsito' },
+      { status: 'PORT_ARRIVAL', at: '2026-11-22 06:30', location: 'San Antonio, Chile', desc: 'Llegada al puerto' },
+      { status: 'CUSTOMS', at: '2026-11-25 10:00', location: 'San Antonio, Chile', desc: 'Despacho aduanero iniciado' },
+      { status: 'RELEASED', at: '2026-11-28 15:00', location: 'San Antonio, Chile', desc: 'Liberado de aduana' },
+      { status: 'LOCAL_DELIVERY', at: '2026-11-30 08:00', location: 'Santiago', desc: 'Entrega local en curso' },
+      { status: 'DELIVERED', at: '2026-11-30 13:40', location: 'Bodega Quilicura', desc: 'Entregado y firmado' }
+    ] },
+  { id: 'sh23', code: 'SHT-2026-023', companyId: 'c1', status: 'PREPARATION', carrier: 'OceanLine Shipping', containerCode: null,
+    origin: 'Ningbo, China', destination: 'Buenos Aires, Argentina', etd: '2027-01-08', eta: '2027-02-20',
+    orders: ['ORD-2026-0142'], volumeM3: SEED.orders.find(o => o.id === 'o142').volumeM3, weightKg: SEED.orders.find(o => o.id === 'o142').weightKg,
+    events: [ { status: 'PREPARATION', at: '2026-12-10 09:00', location: 'Ningbo', desc: 'Orden de compra enviada a proveedor' } ] }
+];
+
+SEED.physicalContainers = [
+  { code: 'CNF-40HC-0091', type: '40HC', seal: 'SL-882130', carrier: 'OceanLine Shipping', booking: 'BK-5510238', shipmentCode: 'SHT-2026-021', status: 'IN_TRANSIT',
+    items: [ { orderCode: 'ORD-2026-0155', companyId: 'c1', desc: 'Herramientas, paneles LED y calzado', volM3: SEED.orders.find(o => o.id === 'o155').volumeM3, wKg: SEED.orders.find(o => o.id === 'o155').weightKg },
+             { orderCode: 'ORD-2026-0148', companyId: 'c2', desc: 'Cocinas y sets de cocina (consolidado)', volM3: 22.4, wKg: 4120 } ] },
+  { code: 'CNF-20FT-0087', type: '20FT', seal: 'SL-771902', carrier: 'Pacific Star Lines', booking: 'BK-4988231', shipmentCode: 'SHT-2026-018', status: 'DELIVERED',
+    items: [ { orderCode: 'ORD-2026-0168', companyId: 'c1', desc: 'Toallas y organizadores', volM3: SEED.orders.find(o => o.id === 'o168').volumeM3, wKg: SEED.orders.find(o => o.id === 'o168').weightKg } ] }
+];
+
+SEED.invoices = [
+  { id: 'f1', code: 'FAC-2026-0089', companyId: 'c1', orderCode: 'ORD-2026-0142', status: 'PARTIALLY_PAID', issueDate: '2026-11-22', dueDate: '2026-12-22', currency: 'USD', notes: 'Factura según cotización COT-2026-028 aceptada.',
+    payments: [ { id: 'pg134', amount: 400, method: 'BANK_TRANSFER', status: 'CONFIRMED', paidAt: '2026-12-06', ref: 'TRF-88213', by: 'Contabilidad' } ] },
+  { id: 'f2', code: 'FAC-2026-0092', companyId: 'c1', orderCode: 'ORD-2026-0168', status: 'PAID', issueDate: '2026-10-16', dueDate: '2026-11-15', currency: 'USD', notes: '',
+    payments: [ { id: 'pg118', amount: null, method: 'BANK_TRANSFER', status: 'CONFIRMED', paidAt: '2026-10-30', ref: 'TRF-87701', by: 'Contabilidad' } ] },
+  { id: 'f3', code: 'FAC-2026-0093', companyId: 'c2', orderCode: 'ORD-2026-0161', status: 'ISSUED', issueDate: '2026-12-11', dueDate: '2027-01-12', currency: 'USD', notes: 'Primer pedido de la cuenta.', payments: [] }
+];
+SEED.invoices.forEach(f => { const o = SEED.orders.find(x => x.code === f.orderCode); f.total = o ? o.subtotal : 0; f.paidTotal = r2(f.payments.filter(p => p.status === 'CONFIRMED').reduce((a, p) => a + (p.amount ?? f.total), 0)); f.balance = r2(f.total - f.paidTotal); });
+
+SEED.expenses = [
+  { id: 'e1', code: 'GAST-2026-072', category: 'TRANSPORT', desc: 'Flete interno fábrica → puerto de Ningbo', date: '2026-12-02', amount: 640, shipmentCode: 'SHT-2026-021' },
+  { id: 'e2', code: 'GAST-2026-071', category: 'CUSTOMS', desc: 'Servicios aduaneros importación', date: '2026-11-26', amount: 380, shipmentCode: 'SHT-2026-018' },
+  { id: 'e3', code: 'GAST-2026-070', category: 'WAREHOUSING', desc: 'Almacenaje depósito Central (diciembre)', date: '2026-12-01', amount: 250, shipmentCode: null },
+  { id: 'e4', code: 'GAST-2026-069', category: 'OPERATIONAL', desc: 'Material de embalaje y flejes', date: '2026-11-24', amount: 120, shipmentCode: null }
+];
+
+SEED.monthly = [
+  { m: 'Jul', sales: 14800, purchases: 9800 }, { m: 'Ago', sales: 16250, purchases: 10400 },
+  { m: 'Sep', sales: 18100, purchases: 12100 }, { m: 'Oct', sales: 15600, purchases: 9200 },
+  { m: 'Nov', sales: 19420, purchases: 13800 }, { m: 'Dic', sales: 22380, purchases: 15200 }
+];
+
+SEED.notifications = [
+  { id: 'n1', audience: 'admin', type: 'ORDER_RECEIVED', title: 'Pedido recibido', body: 'ORD-2026-0161 de Distribuidora Norte por ' + money(1320) + '.', at: '2026-12-10 11:05', link: '#/admin/pedidos/o161', read: false },
+  { id: 'n2', audience: 'c1', type: 'QUOTATION_ISSUED', title: 'Cotización emitida', body: 'COT-2026-031 está disponible para revisión. Vence el 15/01/2027.', at: '2026-12-05 10:30', link: '#/portal/cotizaciones', read: false },
+  { id: 'n3', audience: 'c1', type: 'SHIPMENT_UPDATED', title: 'Envío actualizado', body: 'SHT-2026-021 salió del puerto de Ningbo.', at: '2026-12-05 18:00', link: '#/portal/envios/sh21', read: false },
+  { id: 'n4', audience: 'c1', type: 'PAYMENT_REGISTERED', title: 'Pago registrado', body: 'Pago de ' + money(400) + ' registrado en FAC-2026-0089. Saldo: ' + money(586) + '.', at: '2026-12-06 09:12', link: '#/portal/facturas/f1', read: true },
+  { id: 'n5', audience: 'c1', type: 'ORDER_CONFIRMED', title: 'Pedido confirmado', body: 'ORD-2026-0142 quedó confirmado y en preparación.', at: '2026-11-22 16:35', link: '#/portal/pedidos/o142', read: true },
+  { id: 'n6', audience: 'admin', type: 'QUOTATION_ACCEPTED', title: 'Cotización aceptada', body: 'COT-2026-028 aceptada por Comercial Andina.', at: '2026-11-22 16:31', link: '#/admin/pedidos/o142', read: true },
+  { id: 'n7', audience: 'c2', type: 'INVOICE_ISSUED', title: 'Factura emitida', body: 'FAC-2026-0093 por ' + money(1320) + '. Vence 12/01/2027.', at: '2026-12-11 12:00', link: '#/portal/facturas/f3', read: false }
+];
+
+SEED.audit = [
+  { action: 'orders.status_change', entityType: 'Order', entityId: 'ORD-2026-0155', by: 'Ana Ríos', at: '2026-12-05 17:30', detail: 'IN_LOGISTICS → IN_TRANSIT' },
+  { action: 'payments.register', entityType: 'Payment', entityId: 'PAG-2026-0134', by: 'Ana Ríos', at: '2026-12-06 09:12', detail: '400,00 USD en FAC-2026-0089' },
+  { action: 'quotations.send', entityType: 'Quotation', entityId: 'COT-2026-031', by: 'Diego Torres', at: '2026-12-05 10:28', detail: 'Enviada a Comercial Andina' },
+  { action: 'companies.approve', entityType: 'Company', entityId: 'Distribuidora Norte Ltda.', by: 'Ana Ríos', at: '2026-05-02 09:00', detail: 'Estado PENDING → APPROVED' }
+];
+
+/* ---------- Máquina de estados de pedidos ---------- */
+const ORDER_FLOW = ['DRAFT','SUBMITTED','UNDER_REVIEW','QUOTED','PENDING_ACCEPTANCE','CONFIRMED','PROCESSING','IN_LOGISTICS','IN_TRANSIT','DELIVERED'];
+const TRANSITIONS = {
+  DRAFT: ['SUBMITTED', 'CANCELLED'],
+  SUBMITTED: ['UNDER_REVIEW', 'PENDING_INFO', 'REJECTED'],
+  UNDER_REVIEW: ['QUOTED', 'PENDING_INFO', 'REJECTED', 'CANCELLED'],
+  QUOTED: ['PENDING_ACCEPTANCE', 'CANCELLED'],
+  PENDING_ACCEPTANCE: ['CONFIRMED', 'REJECTED', 'CANCELLED'],
+  CONFIRMED: ['PROCESSING', 'CANCELLED'],
+  PROCESSING: ['IN_LOGISTICS', 'CANCELLED'],
+  IN_LOGISTICS: ['IN_TRANSIT', 'CANCELLED'],
+  IN_TRANSIT: ['DELIVERED'],
+  PENDING_INFO: ['UNDER_REVIEW', 'REJECTED', 'CANCELLED'],
+  REJECTED: [], CANCELLED: [], DELIVERED: []
+};
+const STATUS_LABEL = {
+  DRAFT: 'Borrador', SUBMITTED: 'Enviado', UNDER_REVIEW: 'En revisión', QUOTED: 'Cotizado',
+  PENDING_ACCEPTANCE: 'Pendiente de aceptación', CONFIRMED: 'Confirmado', PROCESSING: 'En procesamiento',
+  IN_LOGISTICS: 'En logística', IN_TRANSIT: 'En tránsito', DELIVERED: 'Entregado',
+  REJECTED: 'Rechazado', CANCELLED: 'Cancelado', PENDING_INFO: 'Pendiente de información'
+};
+const STATUS_BADGE = {
+  DRAFT: 'badge-neutral', SUBMITTED: 'badge-info', UNDER_REVIEW: 'badge-info', QUOTED: 'badge-primary',
+  PENDING_ACCEPTANCE: 'badge-warn', CONFIRMED: 'badge-ok', PROCESSING: 'badge-primary',
+  IN_LOGISTICS: 'badge-primary', IN_TRANSIT: 'badge-info', DELIVERED: 'badge-ok',
+  REJECTED: 'badge-danger', CANCELLED: 'badge-neutral', PENDING_INFO: 'badge-warn'
+};
+const SHIP_LABEL = { PREPARATION: 'Preparación', CONSOLIDATION: 'Consolidación', LOADING: 'Carga', DEPARTURE: 'Salida', IN_TRANSIT: 'En tránsito', PORT_ARRIVAL: 'Llegada al puerto', CUSTOMS: 'Despacho aduanero', RELEASED: 'Liberado', LOCAL_DELIVERY: 'Entrega local', DELIVERED: 'Entregado' };
+const SHIP_FLOW = ['PREPARATION','CONSOLIDATION','LOADING','DEPARTURE','IN_TRANSIT','PORT_ARRIVAL','CUSTOMS','RELEASED','LOCAL_DELIVERY','DELIVERED'];
+const EXPCAT_LABEL = { OPERATIONAL: 'Operativo', TRANSPORT: 'Transporte', WAREHOUSING: 'Almacenaje', CUSTOMS: 'Aduana', OTHER: 'Otros' };
+
+/* =====================================================================
+   ESTADO Y PERSISTENCIA
+   ===================================================================== */
+const LS_KEY = 'andinex_proto_v1';
+let S = null;
+
+function freshState() {
+  const clone = x => JSON.parse(JSON.stringify(x));
+  return {
+    role: 'guest', userId: null,
+    cart: [],
+    containers: [],
+    orders: clone(SEED.orders),
+    quotations: clone(SEED.quotations),
+    shipments: clone(SEED.shipments),
+    physicalContainers: clone(SEED.physicalContainers),
+    invoices: clone(SEED.invoices),
+    payments: [],
+    expenses: clone(SEED.expenses),
+    companies: clone(SEED.companies),
+    notifications: clone(SEED.notifications),
+    audit: clone(SEED.audit),
+    settings: Object.assign({}, SEED.settings),
+    counters: { order: 169, quotation: 32, container: 15, invoice: 94, payment: 135, expense: 73, audit: 5, shipment: 24 }
+  };
+}
+function loadState() {
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) { S = JSON.parse(raw); } } catch (e) { S = null; }
+  if (!S || !S.orders) { S = freshState(); save(); }
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { /* almacenamiento no disponible */ } }
+
+/* ---------- Sesión / permisos (simulación de Better Auth + RBAC) ---------- */
+const USERS = SEED.users;
+function me() { return byId(USERS, S.userId) || null; }
+function isAdmin() { return S.role === 'admin'; }
+function isCustomer() { return S.role === 'customer'; }
+function myCompany() { const u = me(); return u && u.company ? byId(S.companies, u.company) : null; }
+function canSeePrices() {
+  const v = S.settings.priceVisibility;
+  if (isAdmin()) return true;
+  if (isCustomer()) return v === 'PUBLIC' || v === 'REGISTERED' || v === 'APPROVED_ONLY';
+  return v === 'PUBLIC';
+}
+function priceVisibleToGuest() { return S.settings.priceVisibility === 'PUBLIC'; }
+function unreadCount() {
+  const aud = isAdmin() ? 'admin' : (me() ? me().company : null);
+  return S.notifications.filter(n => n.audience === aud && !n.read).length;
+}
+function notificationsFor() {
+  const aud = isAdmin() ? 'admin' : (me() ? me().company : null);
+  return S.notifications.filter(n => n.audience === aud).sort((a, b) => b.at.localeCompare(a.at));
+}
+function logAudit(action, entityType, entityId, detail) {
+  S.audit.unshift({ action, entityType, entityId, by: me() ? me().name : 'Visitante', at: nowISO().slice(0, 16).replace('T', ' '), detail });
+  S.counters.audit++;
+}
+
+/* =====================================================================
+   UI BASE: toast, modal, helpers de componentes
+   ===================================================================== */
+function toast(msg, type) {
+  const box = document.getElementById('toasts');
+  const d = document.createElement('div');
+  d.className = 'toast ' + (type || 'ok');
+  d.innerHTML = (type === 'err' ? '⚠️ ' : type === 'warn' ? '🚚 ' : '✅ ') + esc(msg);
+  box.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.4s'; }, 3400);
+  setTimeout(() => d.remove(), 3900);
+}
+function openModal(html) {
+  document.getElementById('modal-root').innerHTML = '<div class="modal-bg" data-action="modal-close-bg"><div class="modal" onclick="event.stopPropagation()">' + html + '</div></div>';
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+function confirmModal(title, text, actionLabel, action, id) {
+  openModal('<h2>' + esc(title) + '</h2><p class="sub">' + esc(text) + '</p>' +
+    '<div class="flex" style="justify-content:flex-end;gap:10px">' +
+    '<button class="btn btn-ghost" data-action="modal-close">Cancelar</button>' +
+    '<button class="btn btn-danger" data-action="' + action + '" data-id="' + esc(id || '') + '">' + esc(actionLabel) + '</button></div>');
+}
+function statusBadge(st) { return '<span class="badge ' + (STATUS_BADGE[st] || 'badge-neutral') + '">' + (STATUS_LABEL[st] || st) + '</span>'; }
+function kpi(lbl, val, sub, icon) {
+  return '<div class="kpi"><div class="lbl">' + (icon || '') + ' ' + esc(lbl) + '</div><b class="num">' + val + '</b>' +
+    (sub ? '<div class="sub muted">' + sub + '</div>' : '') + '</div>';
+}
+function emptyState(icon, title, text, cta) {
+  return '<div class="empty"><div class="ic">' + icon + '</div><b>' + esc(title) + '</b><p class="small mt-8">' + esc(text) + '</p>' +
+    (cta ? '<div class="mt-16">' + cta + '</div>' : '') + '</div>';
+}
+function table(headers, rows, minWidth) {
+  const arr = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+  return '<div class="tbl-wrap"><table class="tbl"' + (minWidth ? ' style="min-width:' + minWidth + 'px"' : '') + '><thead><tr>' +
+    headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    (arr.join('') || '<tr><td colspan="' + headers.length + '" style="text-align:center;color:var(--text-2);padding:24px">Sin registros</td></tr>') +
+    '</tbody></table></div>';
+}
+function pager(page, pages) {
+  if (pages <= 1) return '';
+  let btns = '';
+  const mk = (p, label, on, dis) => '<button data-action="pager" data-p="' + p + '"' + (on ? ' class="on"' : '') + (dis ? ' disabled' : '') + '>' + label + '</button>';
+  btns += mk(page - 1, '‹', false, page === 1);
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) btns += mk(i, String(i), i === page, false);
+  btns += mk(page + 1, '›', false, page === pages);
+  return '<div class="pager"><span class="muted small">Página ' + page + ' de ' + pages + '</span>' + btns + '</div>';
+}
+function occMeter(pct, markPct) {
+  const cls = pct > 100 ? 'over' : (pct >= 90 ? 'warn' : '');
+  return '<div class="meter"><i class="' + cls + '" style="width:' + Math.min(pct, 100) + '%"></i>' +
+    (markPct ? '<span class="meter-mark" style="left:' + markPct + '%"></span>' : '') + '</div>';
+}
+
+/* ---------- Cálculos comerciales (m³/kg/valor) ---------- */
+function productUnits(p, unitType, qty) { return unitType === 'BULK' ? qty * p.upb : qty; }
+function productUnitPrice(p, unitType) { return unitType === 'BULK' ? r4(p.bulkPrice / p.upb) : p.price; }
+function cartItemCalc(it) {
+  const p = byId(SEED.products, it.productId);
+  const c = mkItem(it.productId, it.unitType, it.qty);
+  return Object.assign(c, { product: p });
+}
+function cartTotals() {
+  const items = S.cart.map(cartItemCalc);
+  const t = mkTotals(items);
+  const discount = myCompany() ? r2(t.subtotal * myCompany().discountPct / 100) : 0;
+  return Object.assign(t, { items, discount, total: r2(t.subtotal - discount) });
+}
+function containerCalc(c) {
+  const type = typeCaps(c.typeId);
+  const items = c.items.map(i => Object.assign(cartItemCalc(i), { id: i.productId + '|' + i.unitType }));
+  const t = mkTotals(items);
+  const pct = r2(t.volumeM3 / type.plan * 100);
+  const wPct = r2(t.weightKg / type.payload * 100);
+  const warnings = [];
+  if (pct >= 90 && pct <= 100) warnings.push('Capacidad casi completa (' + $n1.format(pct) + '%). Revisar distribución de carga antes de consolidar.');
+  if (pct > 100) warnings.push('Exceso de capacidad: el volumen planificado (' + vol3(t.volumeM3) + ') supera la capacidad útil del tipo elegido (' + vol3(type.plan) + ').');
+  if (wPct > 100) warnings.push('Exceso de peso: el peso estimado (' + kg(t.weightKg) + ') supera el payload máximo del contenedor (' + kg(type.payload) + ').');
+  if (pct < 25) warnings.push('Ocupación baja (' + $n1.format(pct) + '%): podría consolidarse con otro cliente o ampliarse la compra.');
+  return { type, items, volumeM3: t.volumeM3, weightKg: t.weightKg, value: t.subtotal, pct, wPct, remaining: Math.max(r2(type.plan - t.volumeM3), 0), warnings };
+}
+function moqError(p, unitType, qty) {
+  const units = productUnits(p, unitType, qty);
+  if (unitType === 'BULK' && qty < p.moq) return 'El mínimo de compra es ' + p.moq + ' bultos (' + esc(p.sku) + ').';
+  if (unitType === 'UNIT' && units < p.moq * p.upb) return 'Mínimo ' + (p.moq * p.upb) + ' unidades (equivale a ' + p.moq + ' bultos) para ' + esc(p.sku) + '.';
+  return null;
+}
+function nextCode(kind) {
+  const n = ++S.counters[kind];
+  const pre = { order: 'ORD', quotation: 'COT', container: 'CC', invoice: 'FAC', payment: 'PAG', expense: 'GAST', shipment: 'SHT' }[kind] || 'DOC';
+  return pre + '-2026-' + String(n).padStart(5, '0');
+}
+
+/* =====================================================================
+   LAYOUTS Y ROUTER
+   ===================================================================== */
+function topbarHTML(active) {
+  const u = me();
+  const cartN = S.cart.length;
+  const bell = (isCustomer() || isAdmin()) ? '<button class="icon-btn" data-action="nav" data-link="#/notificaciones" title="Notificaciones">🔔' + (unreadCount() ? '<span class="dot">' + unreadCount() + '</span>' : '') + '</button>' : '';
+  const acct = u
+    ? '<button class="btn btn-ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" data-action="nav" data-link="' + (isAdmin() ? '#/admin' : '#/portal') + '">' + esc(u.name.split(' ')[0]) + ' · ' + (isAdmin() ? 'Panel admin' : 'Mi portal') + '</button>' +
+      '<button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.25)" data-action="logout">Salir</button>'
+    : '<button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.25)" data-action="open-login">Ingresar</button><button class="btn btn-accent" data-action="open-login" data-mode="register">Registrarse</button>';
+  const links = [
+    ['/', 'Inicio'], ['/catalogo', 'Catálogo'], ['/catalogo', 'Categorías'], ['/ayuda', 'Ayuda'], ['/contacto', 'Contacto']
+  ];
+  return '<div class="topbar"><div class="inner">' +
+    '<a class="logo" href="#/" data-action="nav" data-link="#/"><span class="mark">A</span>Andinex</a>' +
+    '<nav class="nav-links">' + links.map(l => '<a href="' + l[0] + '" data-action="nav" data-link="#' + l[0] + '" class="' + (active === l[0] && l[0] !== '/catalogo' ? 'active' : '') + '">' + l[1] + '</a>').join('') + '</nav>' +
+    '<form class="searchbar" data-form="search"><input type="search" id="q-top" placeholder="Buscar productos por nombre o SKU…" value="' + esc(CATF.q || '') + '"><button type="submit">🔍</button></form>' +
+    '<div class="top-actions">' + bell + '<button class="icon-btn" data-action="nav" data-link="#/carrito" title="Carrito mayorista">🛒' + (cartN ? '<span class="dot">' + cartN + '</span>' : '') + '</button>' + acct + '</div>' +
+    '</div></div>' + roleStripHTML();
+}
+function roleStripHTML() {
+  return '<div class="role-strip"><div class="inner"><span>Prototipo interactivo · sesión:</span>' +
+    '<select data-change="switch-role"><option value="guest"' + (S.role === 'guest' ? ' selected' : '') + '>Visitante (público)</option>' +
+    '<option value="customer"' + (S.role === 'customer' ? ' selected' : '') + '>Cliente — Comercial Andina (aprobado)</option>' +
+    '<option value="admin"' + (S.role === 'admin' ? ' selected' : '') + '>Administrador — Andinex</option></select>' +
+    '<span class="right small">Visibilidad de precios configurada: <b>' + ({ PUBLIC: 'Públicos', REGISTERED: 'Usuarios registrados', APPROVED_ONLY: 'Solo clientes aprobados' }[S.settings.priceVisibility]) + '</b></span>' +
+    '</div></div>';
+}
+function footerHTML() {
+  return '<footer class="site"><div class="wrap"><div class="cols">' +
+    '<div><div class="logo" style="color:#fff;margin-bottom:10px"><span class="mark">A</span>Andinex</div>' +
+    '<p class="small">Plataforma B2B de abastecimiento mayorista e importaciones. Catálogo por volumen, cotizaciones, consolidación en contenedores y seguimiento logístico.</p></div>' +
+    '<div><h4>Comercial</h4><a href="#/catalogo" data-action="nav" data-link="#/catalogo">Catálogo mayorista</a><a href="#/carrito" data-action="nav" data-link="#/carrito">Carrito</a><a href="#/contacto" data-action="nav" data-link="#/contacto">Solicitar cotización</a></div>' +
+    '<div><h4>Empresa</h4><a href="#/ayuda" data-action="nav" data-link="#/ayuda">Centro de ayuda</a><a href="#/contacto" data-action="nav" data-link="#/contacto">Contacto</a><a href="#/" data-action="nav" data-link="#/">Sobre nosotros</a></div>' +
+    '<div><h4>Contacto</h4><span class="small">comercial@andinex.demo</span><span class="small">+54 11 5000-0000</span><span class="small">Lun–Vie 9:00–18:00</span></div>' +
+    '</div><div class="base"><span>© 2026 Andinex (identidad de demostración). Prototipo funcional sin dependencias externas.</span><span>Datos simulados · persistencia local</span></div></div></footer>';
+}
+function sidebarHTML(area) {
+  const u = me();
+  const link = (href, icon, label, cur) => '<a href="' + href + '" data-action="nav" data-link="' + href + '" class="' + (cur === href ? 'active' : '') + '">' + icon + ' ' + label + '</a>';
+  let html = '<aside class="sidebar" id="sidebar"><div class="logo"><span class="mark">A</span>Andinex</div>';
+  if (area === 'portal') {
+    html += '<div class="grp">Mi empresa</div>' +
+      link('#/portal', '📊', 'Dashboard', location.hash) +
+      link('#/portal/pedidos', '📦', 'Pedidos', location.hash) +
+      link('#/portal/cotizaciones', '🧾', 'Cotizaciones', location.hash) +
+      link('#/portal/contenedores', '🚢', 'Contenedores comerciales', location.hash) +
+      link('#/carrito', '🛒', 'Carrito', location.hash) +
+      '<div class="grp">Operaciones</div>' +
+      link('#/portal/envios', '🚚', 'Seguimiento de envíos', location.hash) +
+      link('#/portal/facturas', '💳', 'Facturas y pagos', location.hash) +
+      link('#/notificaciones', '🔔', 'Notificaciones', location.hash) +
+      '<div class="grp">Cuenta</div>' +
+      link('#/portal/cuenta', '🏢', 'Perfil de empresa', location.hash) +
+      '<div style="padding:10px"><button class="btn btn-ghost btn-sm" style="width:100%;color:#fff;border-color:rgba(255,255,255,.3)" data-action="nav" data-link="#/">← Volver al sitio</button></div>' +
+      '<div style="padding:6px 10px" class="small">' + esc(u ? u.name : '') + '<br>' + esc(myCompany() ? myCompany().tradeName : '') + '</div>';
+  } else {
+    html += '<div class="grp">Operación</div>' +
+      link('#/admin', '📊', 'Dashboard', location.hash) +
+      link('#/admin/pedidos', '📦', 'Pedidos', location.hash) +
+      link('#/admin/cotizaciones', '🧾', 'Cotizaciones', location.hash) +
+      link('#/admin/clientes', '🏢', 'Clientes y empresas', location.hash) +
+      '<div class="grp">Catálogo</div>' +
+      link('#/admin/productos', '🏷️', 'Productos', location.hash) +
+      link('#/admin/proveedores', '🏭', 'Proveedores', location.hash) +
+      '<div class="grp">Suministro</div>' +
+      link('#/admin/compras', '📥', 'Compras', location.hash) +
+      link('#/admin/inventario', '📐', 'Inventario', location.hash) +
+      link('#/admin/logistica', '🚢', 'Logística', location.hash) +
+      '<div class="grp">Finanzas</div>' +
+      link('#/admin/finanzas', '💰', 'Facturas, pagos y gastos', location.hash) +
+      '<div class="grp">Sistema</div>' +
+      link('#/admin/configuracion', '⚙️', 'Configuración', location.hash) +
+      link('#/admin/auditoria', '🛡️', 'Auditoría', location.hash) +
+      link('#/notificaciones', '🔔', 'Notificaciones', location.hash) +
+      '<div style="padding:10px"><button class="btn btn-ghost btn-sm" style="width:100%;color:#fff;border-color:rgba(255,255,255,.3)" data-action="nav" data-link="#/">← Sitio público</button></div>' +
+      '<div style="padding:6px 10px" class="small">' + esc(u ? u.name : '') + ' · Administración</div>';
+  }
+  return html + '</aside><button class="menu-toggle" data-action="toggle-sidebar">☰</button>';
+}
+function shell(area, content) {
+  return roleStripHTML() + '<div class="shell">' + sidebarHTML(area) + '<main class="main">' + content + '</main></div>';
+}
+
+/* ---------- Router ---------- */
+function render() {
+  const app = document.getElementById('app');
+  const hash = location.hash || '#/';
+  const path = hash.slice(1) || '/';
+  const seg = path.split('/').filter(Boolean);
+  let html = '';
+  window.scrollTo(0, 0);
+
+  if (seg[0] === 'notificaciones') {
+    if (isCustomer()) html = shell('portal', vNotifications());
+    else if (isAdmin()) html = shell('admin', vNotifications());
+    else { location.hash = '#/'; openLogin(); return; }
+  } else if (seg[0] === 'portal') {
+    if (!isCustomer()) { location.hash = isAdmin() ? '#/admin' : '#/'; return; }
+    html = shell('portal', portalView(seg));
+  } else if (seg[0] === 'admin') {
+    if (!isAdmin()) { location.hash = '#/'; openLogin(); return; }
+    html = shell('admin', adminView(seg));
+  } else {
+    html = publicView(seg);
+  }
+  app.innerHTML = html;
+  closeModal();
+  const sb = document.getElementById('sidebar');
+  if (sb) { /* cerrar drawer tras navegar en móvil */ }
+}
+
+/* Estado de filtros de catálogo y paginación (no persistente) */
+let CATF = { q: '', cat: '', brand: '', avail: '', sort: 'name', priceMin: '', priceMax: '', page: 1 };
+let PAGSTATE = {};
+
+/* =====================================================================
+   VISTAS PÚBLICAS
+   ===================================================================== */
+function priceHTML(p) {
+  if (!canSeePrices()) return '<span class="badge badge-neutral">Precio a consultar</span>';
+  return '<span class="pprice num">' + money(p.price) + ' <span class="unit">/ unidad</span></span>';
+}
+function productCard(p) {
+  const cat = byId(SEED.categories, p.cat);
+  const brand = byId(SEED.brands, p.brand);
+  const bulkShow = canSeePrices() ? money(p.bulkPrice) + ' / bulto' : 'Bulto de ' + p.upb + ' uds';
+  return '<div class="pcard">' +
+    '<a href="#/producto/' + p.id + '" data-action="nav" data-link="#/producto/' + p.id + '"><div class="pimg" style="background:' + p.color + '">' + p.icon + '</div></a>' +
+    '<div class="pbody">' +
+    '<span class="sku">' + esc(p.sku) + '</span>' +
+    '<h3><a href="#/producto/' + p.id + '" data-action="nav" data-link="#/producto/' + p.id + '">' + esc(p.name) + '</a></h3>' +
+    '<div class="pmeta"><span>' + esc(brand.name) + ' · ' + esc(cat.name) + '</span>' +
+    '<span>Bulto: ' + p.upb + ' uds · ' + $n2.format(p.volFt3) + ' ft³ (' + vol3(r4(p.volFt3 * FT3_M3)) + ')</span>' +
+    '<span>' + (p.availableForOrder !== false && stockOf(p) > 0 ? '<span class="badge badge-ok">Disponible</span> · entrega ' + p.lead + ' días' : '<span class="badge badge-warn">Bajo pedido</span>') + '</span></div>' +
+    '<div>' + priceHTML(p) + '</div>' +
+    '<div class="small muted num">' + (canSeePrices() ? bulkShow : '') + '</div>' +
+    '</div><div class="actions">' +
+    '<button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/producto/' + p.id + '">Ver detalle</button>' +
+    '<button class="btn btn-primary btn-sm" data-action="add-cart" data-id="' + p.id + '">🛒 Agregar</button>' +
+    '</div></div>';
+}
+
+function vHome() {
+  const featured = SEED.products.slice(0, 5);
+  const steps = [
+    ['Explora el catálogo', 'Precios por unidad y por bulto, volúmenes y mínimos de compra claros para cada producto.'],
+    ['Prepara tu contenedor comercial', 'Agrupa productos y calcula cuánto espacio ocuparían en un contenedor de 20 ft, 40 ft o 40 HC.'],
+    ['Solicita tu cotización', 'Nuestro equipo comercial revisa tu solicitud, ajusta precios y emite una cotización formal con vigencia.'],
+    ['Importamos y entregamos', 'Consolidación, embarque, despacho aduanero y entrega final con seguimiento paso a paso.']
+  ];
+  const faqs = [
+    ['¿Cuál es el mínimo de compra?', 'Cada producto define un mínimo en bultos. El carrito valida el mínimo automáticamente antes de confirmar la solicitud.'],
+    ['¿Cómo se calcula el volumen?', 'Cada bulto tiene su volumen registrado (ft³ y m³). El constructor de contenedores normaliza todo a m³ y calcula el porcentaje de ocupación contra la capacidad útil del contenedor elegido.'],
+    ['¿Los valores del contenedor garantizan la carga?', 'No. Las capacidades son de referencia y configurables: la ocupación final depende de dimensiones, distribución y restricciones logísticas evaluadas por nuestro equipo.'],
+    ['¿Cómo compro sin ver precios?', 'Según la configuración comercial, los precios pueden ser públicos, para usuarios registrados o solo para clientes aprobados. Registra tu empresa para habilitarlos.'],
+    ['¿Qué incluye la logística?', 'Consolidación de mercancía, contenedor físico, transporte marítimo, despacho aduanero y entrega local, con eventos de seguimiento en tu portal.']
+  ];
+  return publicPage('/', '<div class="hero"><div class="wrap">' +
+    '<h1>Abastecimiento mayorista, de la fábrica a tu comercio</h1>' +
+    '<p>Explora un catálogo mayorista con precios por bulto, prepara tus compras por volumen en contenedores comerciales y sigue cada envío hasta la entrega. Todo con la transparencia que tu negocio necesita.</p>' +
+    '<div class="cta"><button class="btn btn-accent" data-action="nav" data-link="#/catalogo">Explorar catálogo</button>' +
+    '<button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" data-action="nav" data-link="#/contacto">Solicitar cotización</button></div>' +
+    '<div class="hero-stats"><div><b>+2.400</b><span>SKUs activos</span></div><div><b>3</b><span>tipos de contenedor</span></div><div><b>45–60 días</b><span>entrega puerta a puerta</span></div><div><b>98,6%</b><span>pedidos entregados a tiempo</span></div></div>' +
+    '</div></div>' +
+    section('Categorías destacadas', 'Compra por línea de producto con mínimos de venta mayorista.', '<div class="grid-cats">' +
+      SEED.categories.map(c => '<a class="cat-card" href="#/catalogo" data-action="filter-cat" data-id="' + c.id + '"><div class="ic">' + c.icon + '</div><b>' + esc(c.name) + '</b><span>' + c.count + (c.count === 1 ? ' producto' : ' productos') + '</span></a>').join('') + '</div>') +
+    section('Productos destacados', 'Alta rotación entre comercios y distribuidores.', '<div class="grid-products">' + featured.map(productCard).join('') + '</div>', 'Ver catálogo completo', '#/catalogo') +
+    section('Cómo funciona el abastecimiento', 'Un proceso organizado en cuatro etapas con trazabilidad total.',
+      '<div class="grid-3">' + steps.map((s, i) => '<div class="step-card"><div class="n">' + (i + 1) + '</div><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>').join('') + '</div>') +
+    section('Ventajas de trabajar con Andinex', '',
+      '<div class="grid-3">' + [
+        ['💰', 'Precios por volumen', 'Precios unitarios y por bulto, con listas especiales por cliente y descuentos por cantidad.'],
+        ['🚢', 'Consolidación inteligente', 'Agrupamos tu mercancía con otros envíos para optimizar el costo por metro cúbico.'],
+        ['📄', 'Cotizaciones formales', 'Propuestas con vigencia, condiciones y snapshot inmutable de productos y precios.'],
+        ['📦', 'Inventario trazable', 'Existencias reales por almacén, distintas de la disponibilidad del proveedor.'],
+        ['🔍', 'Seguimiento real', 'Cada evento logístico, desde la fábrica hasta tu depósito, visible en tu portal.'],
+        ['🛡️', 'Operación controlada', 'Permisos, auditoría e historial de estados en cada operación crítica.']
+      ].map(v => '<div class="step-card"><div style="font-size:24px">' + v[0] + '</div><h3>' + v[1] + '</h3><p>' + v[2] + '</p></div>').join('') + '</div>') +
+    '<div class="section"><div class="wrap"><div class="grid-2even">' +
+    '<div><h2>Preguntas frecuentes</h2><p class="sub">Lo que más nos preguntan los comercios que empiezan a importar.</p>' +
+    faqs.map(f => '<details class="faq-item"><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '</div>' +
+    '<div class="panel"><h2>Hablemos de tu próxima compra</h2><p class="sub small">Cuéntanos qué buscas y un ejecutivo comercial te contacta.</p>' +
+    '<form data-form="contact"><div class="field"><label>Nombre y apellido</label><input name="name" required placeholder="Tu nombre"></div>' +
+    '<div class="form-grid"><div class="field"><label>Correo electrónico</label><input name="email" type="email" required placeholder="tu@empresa.com"></div>' +
+    '<div class="field"><label>Empresa</label><input name="company" placeholder="Razón comercial"></div></div>' +
+    '<div class="field"><label>¿Qué necesitas abastecer?</label><textarea name="msg" rows="3" placeholder="Categorías, cantidades estimadas, destino…"></textarea></div>' +
+    '<button class="btn btn-primary" type="submit">Enviar consulta</button></form></div>' +
+    '</div></div></div>' + footerHTML());
+}
+function section(title, sub, body, linkLabel, linkHref) {
+  return '<div class="section"><div class="wrap"><div class="flex-between"><div><h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>' +
+    (linkLabel ? '<a class="btn btn-ghost btn-sm" href="' + linkHref + '" data-action="nav" data-link="' + linkHref + '">' + linkLabel + ' →</a>' : '') + '</div>' + body + '</div></div>';
+}
+function publicPage(active, content) { return topbarHTML(active) + content; }
+
+/* ---------- Catálogo ---------- */
+function catalogProducts() {
+  let list = SEED.products.slice();
+  if (CATF.q) { const q = CATF.q.toLowerCase(); list = list.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || byId(SEED.brands, p.brand).name.toLowerCase().includes(q)); }
+  if (CATF.cat) list = list.filter(p => p.cat === CATF.cat);
+  if (CATF.brand) list = list.filter(p => p.brand === CATF.brand);
+  if (CATF.avail === 'yes') list = list.filter(p => p.stock > 0);
+  if (CATF.avail === 'no') list = list.filter(p => p.stock <= 0);
+  if (canSeePrices()) {
+    if (CATF.priceMin !== '' && CATF.priceMin !== null) list = list.filter(p => p.price >= Number(CATF.priceMin));
+    if (CATF.priceMax !== '' && CATF.priceMax !== null) list = list.filter(p => p.price <= Number(CATF.priceMax));
+  }
+  if (CATF.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+  if (CATF.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+  if (CATF.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  if (CATF.sort === 'volume') list.sort((a, b) => (b.volFt3 * b.upb) - (a.volFt3 * a.upb));
+  return list;
+}
+function vCatalog() {
+  const per = 6;
+  const all = catalogProducts();
+  const pages = Math.max(1, Math.ceil(all.length / per));
+  if (CATF.page > pages) CATF.page = pages;
+  const list = all.slice((CATF.page - 1) * per, CATF.page * per);
+  const chips = [];
+  if (CATF.q) chips.push(['Búsqueda: ' + CATF.q, 'q']);
+  if (CATF.cat) chips.push([byId(SEED.categories, CATF.cat).name, 'cat']);
+  if (CATF.brand) chips.push([byId(SEED.brands, CATF.brand).name, 'brand']);
+  if (CATF.avail) chips.push(['Solo disponibles', 'avail']);
+  return publicPage('/catalogo', '<div class="wrap" style="padding-top:24px;padding-bottom:44px">' +
+    '<h1 style="font-size:24px">Catálogo mayorista</h1><p class="muted mb-16">Precios por unidad y por bulto · volúmenes normalizados a m³ · mínimos de compra validados.</p>' +
+    (chips.length ? '<div class="chips">' + chips.map(c => '<span class="chip">' + esc(c[0]) + '<button style="border:none;background:none;color:inherit;font-weight:800;cursor:pointer" data-action="clear-filter" data-k="' + c[1] + '">✕</button></span>').join('') + '</div>' : '') +
+    '<div class="catalog-layout">' +
+    '<aside class="filters"><h4>Categoría</h4><label><input type="radio" name="fcat" value="" data-change="catf" data-k="cat"' + (!CATF.cat ? ' checked' : '') + '><span>Todas</span></label>' +
+    SEED.categories.map(c => '<label><input type="radio" name="fcat" value="' + c.id + '" data-change="catf" data-k="cat"' + (CATF.cat === c.id ? ' checked' : '') + '><span>' + c.icon + ' ' + esc(c.name) + '</span></label>').join('') +
+    '<h4>Marca</h4><select data-change="catf" data-k="brand"><option value="">Todas las marcas</option>' + SEED.brands.map(b => '<option value="' + b.id + '"' + (CATF.brand === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select>' +
+    '<h4>Disponibilidad</h4><select data-change="catf" data-k="avail"><option value="">Todas</option><option value="yes"' + (CATF.avail === 'yes' ? ' selected' : '') + '>En stock</option><option value="no"' + (CATF.avail === 'no' ? ' selected' : '') + '>Bajo pedido</option></select>' +
+    (canSeePrices() ? '<h4>Precio unitario (USD)</h4><div class="flex"><input type="number" min="0" step="0.1" placeholder="mín" value="' + esc(CATF.priceMin) + '" data-change="catf" data-k="priceMin"><input type="number" min="0" step="0.1" placeholder="máx" value="' + esc(CATF.priceMax) + '" data-change="catf" data-k="priceMax"></div>' : '<h4>Precios</h4><p class="small muted">Los precios no están visibles con la configuración actual. <a href="#" data-action="open-login" style="color:var(--primary);font-weight:700">Ingresa o registra tu empresa</a>.</p>') +
+    '<h4>Ordenar por</h4><select data-change="catf" data-k="sort"><option value="name"' + (CATF.sort === 'name' ? ' selected' : '') + '>Nombre</option><option value="price-asc"' + (CATF.sort === 'price-asc' ? ' selected' : '') + '>Precio ↑</option><option value="price-desc"' + (CATF.sort === 'price-desc' ? ' selected' : '') + '>Precio ↓</option><option value="volume"' + (CATF.sort === 'volume' ? ' selected' : '') + '>Volumen por bulto</option></select>' +
+    '</aside>' +
+    '<div>' + (list.length ? '<div class="grid-products">' + list.map(productCard).join('') + '</div>' +
+      pager(CATF.page, pages) : emptyState('🔍', 'Sin resultados', 'Ajusta los filtros o busca otro término.')) + '</div>' +
+    '</div></div>' + footerHTML());
+}
+
+/* ---------- Detalle de producto ---------- */
+function vProduct(id) {
+  const p = byId(SEED.products, id);
+  if (!p) return publicPage('', '<div class="wrap" style="padding:40px 20px">' + emptyState('🤷', 'Producto no encontrado', 'El producto solicitado no existe.') + '</div>' + footerHTML());
+  const cat = byId(SEED.categories, p.cat), brand = byId(SEED.brands, p.brand), sup = byId(SEED.suppliers, p.sup);
+  const m3 = r4(p.volFt3 * FT3_M3);
+  const unitsRows = [
+    '<tr><th>Unidad</th><td class="num">' + (canSeePrices() ? money(p.price) : 'a consultar') + '</td><td>1 ud</td><td class="num">' + vol3(r4(m3 / p.upb)) + '</td><td class="num">' + $n1.format(p.wKg / p.upb) + ' kg</td></tr>',
+    '<tr><th>Bulto (caja maestra)</th><td class="num">' + (canSeePrices() ? money(p.bulkPrice) : 'a consultar') + '</td><td>' + p.upb + ' uds</td><td class="num">' + vol3(m3) + ' · ' + $n2.format(p.volFt3) + ' ft³</td><td class="num">' + $n1.format(p.wKg) + ' kg</td></tr>'
+  ];
+  const isCust = isCustomer();
+  return publicPage('/catalogo', '<div class="wrap" style="padding:26px 20px 50px">' +
+    '<div class="breadcrumb"><a href="#/catalogo" data-action="nav" data-link="#/catalogo">Catálogo</a> / ' + esc(cat.name) + ' / <b>' + esc(p.sku) + '</b></div>' +
+    '<div class="pd-layout">' +
+    '<div><div class="pd-img" style="background:' + p.color + '">' + p.icon + '</div></div>' +
+    '<div><h1 style="font-size:23px">' + esc(p.name) + '</h1>' +
+    '<p class="muted mt-8">SKU <b>' + esc(p.sku) + '</b> · ' + esc(brand.name) + ' · ' + esc(cat.name) + '</p>' +
+    '<div class="flex mt-8" style="gap:14px">' + priceHTML(p) + (stockOf(p) > 0 ? '<span class="badge badge-ok">Disponible</span>' : '<span class="badge badge-warn">Bajo pedido</span>') + '<span class="small muted">Entrega estimada: ' + p.lead + ' días</span></div>' +
+    '<p class="mt-16">' + esc(p.desc) + '</p>' +
+    '<table class="spec-table mt-16"><tr><th>Unidades por bulto</th><td class="num">' + p.upb + ' uds</td></tr>' +
+    '<tr><th>Volumen por bulto</th><td class="num">' + $n2.format(p.volFt3) + ' ft³ = ' + vol3(m3) + '</td></tr>' +
+    '<tr><th>Peso por bulto</th><td class="num">' + $n1.format(p.wKg) + ' kg</td></tr>' +
+    '<tr><th>Dimensiones del bulto</th><td class="num">' + esc(p.dims) + '</td></tr>' +
+    '<tr><th>Mínimo de compra</th><td class="num">' + p.moq + ' bultos (' + p.moq * p.upb + ' uds)</td></tr>' +
+    '<tr><th>Stock físico agregado</th><td class="num">' + $n0.format(stockOf(p)) + ' uds</td></tr>' +
+    '<tr><th>Disponibilidad proveedor</th><td>' + esc(sup.name) + ' · lead ' + p.lead + ' días</td></tr></table>' +
+    '<h3 class="mt-16" style="font-size:15px">Características</h3>' +
+    '<table class="spec-table mt-8">' + Object.entries(p.feats).map(f => '<tr><th>' + esc(f[0]) + '</th><td>' + esc(f[1]) + '</td></tr>').join('') + '</table>' +
+    (isCust ?
+      '<div class="panel mt-16"><h2>Agregar al carrito o a un contenedor</h2>' +
+      '<div class="form-grid"><div class="field"><label>Unidad de venta</label><select id="pd-unit"><option value="UNIT">Unidad (' + (canSeePrices() ? money(p.price) + '/ud' : '') + ')</option><option value="BULK" selected>Bulto de ' + p.upb + ' uds (' + (canSeePrices() ? money(p.bulkPrice) : '') + ')</option></select></div>' +
+      '<div class="field"><label>Cantidad</label><input type="number" id="pd-qty" min="1" value="' + p.moq + '"></div></div>' +
+      '<div class="flex" style="gap:10px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary" data-action="add-cart-form" data-id="' + p.id + '">🛒 Agregar al carrito</button>' +
+      '<div class="field" style="margin:0"><select id="pd-container">' + (S.containers.length ? S.containers.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') : '<option value="">(sin contenedores)</option>') + '</select></div>' +
+      '<button class="btn btn-ghost" data-action="add-container-form" data-id="' + p.id + '">🚢 Agregar a contenedor</button></div>' +
+      '<p class="small muted mt-8">El mínimo y la disponibilidad se validan en el servidor al confirmar.</p></div>'
+      : '<div class="ok-box mt-16" style="margin-top:16px">🔒 Para comprar, registra tu empresa o inicia sesión. <button class="btn btn-primary btn-sm right" data-action="open-login">Ingresar</button></div>') +
+    '</div></div></div>' + footerHTML());
+}
+
+/* ---------- Contacto / Ayuda ---------- */
+function vContact() {
+  return publicPage('/contacto', '<div class="wrap" style="padding:26px 20px 50px;max-width:720px">' +
+    '<h1 style="font-size:24px">Contacto comercial</h1><p class="muted mb-16">Respondemos consultas de abastecimiento en menos de 24 horas hábiles.</p>' +
+    '<div class="panel"><form data-form="contact">' +
+    '<div class="form-grid"><div class="field"><label>Nombre y apellido</label><input name="name" required placeholder="Tu nombre"></div>' +
+    '<div class="field"><label>Correo electrónico</label><input name="email" type="email" required placeholder="tu@empresa.com"></div></div>' +
+    '<div class="form-grid"><div class="field"><label>Empresa</label><input name="company" placeholder="Razón comercial"></div>' +
+    '<div class="field"><label>País</label><select name="country"><option>Argentina</option><option>Chile</option><option>Uruguay</option><option>Paraguay</option><option>Bolivia</option><option>Otro</option></select></div></div>' +
+    '<div class="field"><label>Mensaje</label><textarea name="msg" rows="5" required placeholder="Qué necesitas abastecer, cantidades y destino"></textarea></div>' +
+    '<button class="btn btn-primary" type="submit">Enviar consulta</button></form></div></div>' + footerHTML());
+}
+function vHelp() {
+  const faqs = [
+    ['Registro y aprobación', 'Registra tu empresa con datos fiscales. El equipo comercial la aprueba (estado “En revisión” → “Aprobada”) y entonces se habilitan los precios y la compra.'],
+    ['Carrito mayorista', 'El carrito guarda tus productos con unidad de venta (unidad o bulto) y valida mínimos. Puedes guardarlo y retomarlo en otra sesión.'],
+    ['Contenedores comerciales', 'Son borradores de compra por volumen: elige el tipo de contenedor, agrega productos y el sistema calcula ocupación, peso y valor. No son un contenedor marítimo real.'],
+    ['Cotizaciones', 'Tu solicitud llega al equipo comercial, que emite una cotización con vigencia y condiciones. Al aceptarla se crea el pedido con precios congelados.'],
+    ['Seguimiento', 'Los envíos muestran eventos: preparación, consolidación, carga, salida, tránsito, puerto, aduana, liberado, entrega local y entregado.'],
+    ['Pagos', 'En esta versión los pagos se registran por transferencia bancaria con comprobante, con saldo recalculado automáticamente (pagos parciales permitidos).']
+  ];
+  return publicPage('/ayuda', '<div class="wrap" style="padding:26px 20px 50px;max-width:820px">' +
+    '<h1 style="font-size:24px">Centro de ayuda</h1><p class="muted mb-16">Guías rápidas sobre el flujo completo de abastecimiento.</p>' +
+    faqs.map(f => '<details class="faq-item"><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') +
+    '<div class="mt-24"><a class="btn btn-primary" href="#/contacto" data-action="nav" data-link="#/contacto">Contactar al equipo comercial</a></div></div>' + footerHTML());
+}
+
+/* ---------- Carrito ---------- */
+function vCart() {
+  const t = cartTotals();
+  const rows = t.items.map(c => {
+    const err = moqError(c.product, c.unitType, c.qty);
+    return '<tr><td><div class="flex"><div style="width:42px;height:42px;border-radius:8px;background:' + c.product.color + ';display:grid;place-items:center;font-size:22px">' + c.product.icon + '</div><div><b class="small">' + esc(c.name) + '</b><div class="small muted">' + esc(c.sku) + '</div></div></div></td>' +
+      '<td><select data-change="cart-unit" data-id="' + c.productId + '" style="border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="UNIT"' + (c.unitType === 'UNIT' ? ' selected' : '') + '>Unidad</option><option value="BULK"' + (c.unitType === 'BULK' ? ' selected' : '') + '>Bulto (' + c.product.upb + ' uds)</option></select></td>' +
+      '<td><input type="number" min="1" class="num" value="' + c.qty + '" data-change="cart-qty" data-id="' + c.productId + '" style="width:78px;border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td>' +
+      '<td class="num">' + (canSeePrices() ? money(c.unitPrice) : '—') + '</td>' +
+      '<td class="num"><b>' + (canSeePrices() ? money(c.lineTotal) : '—') + '</b><div class="small muted">' + vol3(c.volM3) + ' · ' + $n1.format(c.wKg) + ' kg</div>' +
+      (err ? '<div class="small" style="color:var(--danger)">' + esc(err) + '</div>' : '') + '</td>' +
+      '<td class="actions-cell"><button class="btn btn-ghost btn-sm" data-action="cart-remove" data-id="' + c.productId + '">Quitar</button></td></tr>';
+  }).join('');
+  const hasErr = t.items.some(c => moqError(c.product, c.unitType, c.qty));
+  const hc = typeCaps('40HC');
+  const pctInHC = r2(t.volumeM3 / hc.plan * 100);
+  return publicPage('', '<div class="wrap" style="padding:26px 20px 50px"><h1 style="font-size:24px">Carrito mayorista</h1>' +
+    '<p class="muted mb-16">Selecciona unidad o bulto por producto. Los importes se recalculan en el servidor al confirmar.</p>' +
+    (S.cart.length === 0 ? emptyState('🛒', 'Tu carrito está vacío', 'Explora el catálogo y agrega productos por unidad o por bulto.', '<button class="btn btn-primary" data-action="nav" data-link="#/catalogo">Ir al catálogo</button>') :
+      '<div class="builder-layout">' +
+      table(['Producto', 'Unidad de venta', 'Cantidad', 'Precio', 'Importe', ''], rows, 780) +
+      '<div class="panel"><h2>Totales de la compra</h2>' +
+      '<div class="flex-between small"><span>Subtotal</span><b class="num">' + (canSeePrices() ? money(t.subtotal) : '—') + '</b></div>' +
+      (t.discount ? '<div class="flex-between small mt-8"><span>Descuento cliente (' + myCompany().discountPct + '%)</span><b class="num" style="color:var(--ok)">−' + money(t.discount) + '</b></div>' : '') +
+      '<div class="flex-between mt-8"><span>Total</span><b class="num" style="font-size:20px">' + (canSeePrices() ? money(t.total) : 'a consultar') + '</b></div>' +
+      '<hr class="sep"><div class="flex-between small"><span>Volumen total</span><b class="num">' + vol3(t.volumeM3) + ' · ' + volFt(t.volumeM3) + '</b></div>' +
+      '<div class="flex-between small mt-8"><span>Peso total</span><b class="num">' + kg(t.weightKg) + '</b></div>' +
+      '<div class="small muted mt-8">Referencia: ocuparía ≈ <b>' + $n1.format(pctInHC) + '%</b> de un contenedor 40 HC (' + vol3(hc.plan) + ' útiles).</div>' +
+      '<div class="mt-8">' + occMeter(pctInHC, 90) + '</div>' +
+      (hasErr ? '<div class="warn-box mt-16">⚠️ Corrige los mínimos de compra marcados antes de continuar.</div>' : '') +
+      '<div class="mt-16" style="display:flex;gap:10px;flex-wrap:wrap">' +
+      '<button class="btn btn-accent" data-action="cart-quote"' + (hasErr ? ' disabled' : '') + '>🧾 Solicitar cotización</button>' +
+      '<button class="btn btn-primary" data-action="cart-order"' + (hasErr ? ' disabled' : '') + '>📦 Convertir en pedido</button>' +
+      '</div><p class="small muted mt-8">Al convertir, se crea una solicitud formal (estado “Enviado”) con snapshot de precios. El carrito queda vacío.</p></div>' +
+      '</div>') + '</div>' + footerHTML());
+}
+
+/* ---------- Login demo ---------- */
+function openLogin() {
+  openModal('<h2>Ingresar al prototipo</h2><p class="sub">Selecciona una cuenta de demostración. El sitio público también puede navegarse como visitante.</p>' +
+    '<button class="demo-user" data-action="login-as" data-id="u3"><span class="av">CM</span><span><b>Carlos Mendoza</b><span>Cliente · Comercial Andina S.A. (aprobada) · portal B2B</span></span></button>' +
+    '<button class="demo-user" data-action="login-as" data-id="u1"><span class="av">AR</span><span><b>Ana Ríos</b><span>Administrador · panel administrativo completo</span></span></button>' +
+    '<p class="small muted mt-8">El registro real de empresas (con aprobación) está especificado en PROJECT_SPEC §3.1 RF-08 y se implementa con Better Auth en la Fase 2.</p>');
+}
+
+/* =====================================================================
+   PORTAL DE CLIENTES
+   ===================================================================== */
+function myOrders() { return S.orders.filter(o => o.companyId === (me().company)).sort((a, b) => b.code.localeCompare(a.code)); }
+function myQuotations() { return S.quotations.filter(q => q.companyId === (me().company)).sort((a, b) => b.code.localeCompare(a.code)); }
+function myShipments() { return S.shipments.filter(s => s.companyId === (me().company)).sort((a, b) => b.code.localeCompare(a.code)); }
+function myInvoices() { return S.invoices.filter(f => f.companyId === (me().company)).sort((a, b) => b.code.localeCompare(a.code)); }
+
+const QT_LABEL = { DRAFT: 'Solicitud recibida', SENT: 'Enviada', ACCEPTED: 'Aceptada', REJECTED: 'Rechazada', EXPIRED: 'Vencida', CANCELLED: 'Cancelada' };
+function qtBadge(st) { return '<span class="badge ' + ({ DRAFT: 'badge-warn', SENT: 'badge-info', ACCEPTED: 'badge-ok', REJECTED: 'badge-danger', EXPIRED: 'badge-neutral', CANCELLED: 'badge-neutral' }[st] || 'badge-neutral') + '">' + QT_LABEL[st] + '</span>'; }
+
+function timelineHTML(events, doneIdx, labels) {
+  return '<div class="tl">' + events.map((ev, i) => {
+    const cls = i < doneIdx ? 'done' : (i === doneIdx ? 'current' : '');
+    return '<div class="tl-item ' + cls + '"><span class="pt">' + (i < doneIdx ? '✓' : (i + 1)) + '</span><b>' + esc(labels[ev.status || ev.to] || ev.status) + '</b>' +
+      (ev.at ? '<div class="t">' + esc(ev.at) + (ev.location ? ' · ' + esc(ev.location) : '') + '</div>' : '') +
+      (ev.note || ev.desc ? '<div class="small">' + esc(ev.note || ev.desc) + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+
+function portalView(seg) {
+  const sub = seg[1] || '';
+  if (sub === '') return vCustDashboard();
+  if (sub === 'pedidos') return seg[2] ? vCustOrder(seg[2]) : vCustOrders();
+  if (sub === 'cotizaciones') return seg[2] ? vCustQuotation(seg[2]) : vCustQuotations();
+  if (sub === 'contenedores') return seg[2] ? vContainerBuilder(seg[2]) : vCustContainers();
+  if (sub === 'envios') return seg[2] ? vCustShipment(seg[2]) : vCustShipments();
+  if (sub === 'facturas') return seg[2] ? vCustInvoice(seg[2]) : vCustInvoices();
+  if (sub === 'cuenta') return vCustAccount();
+  return '<h1>Portal</h1>';
+}
+function vNotifications() {
+  const list = notificationsFor();
+  return '<div class="page-head"><div><h1>Notificaciones</h1><div class="breadcrumb">Historial con estado de lectura</div></div>' +
+    '<button class="btn btn-ghost btn-sm" data-action="mark-all-read">Marcar todas como leídas</button></div>' +
+    (list.length === 0 ? emptyState('🔔', 'Sin notificaciones', 'Aquí verás los eventos de tus operaciones.') :
+      list.map(n => '<div class="panel" style="margin-bottom:10px;' + (n.read ? '' : 'border-left:4px solid var(--accent)') + '">' +
+        '<div class="flex-between"><div><b>' + esc(n.title) + '</b> <span class="badge badge-neutral small">' + esc(n.type) + '</span>' +
+        '<p class="small mt-8">' + esc(n.body) + '</p><span class="small muted">' + esc(fdatetime(n.at)) + '</span></div>' +
+        '<div style="display:flex;gap:8px;flex-direction:column;align-items:flex-end">' +
+        (n.link ? '<button class="btn btn-ghost btn-sm" data-action="nav-read" data-link="' + esc(n.link) + '" data-id="' + n.id + '">Ver</button>' : '') +
+        (!n.read ? '<button class="btn btn-ghost btn-sm" data-action="mark-read" data-id="' + n.id + '">Marcar leída</button>' : '<span class="small muted">Leída</span>') +
+        '</div></div></div>').join(''));
+}
+function vCustDashboard() {
+  const os = myOrders(), qs = myQuotations(), cs = S.containers, shs = myShipments(), invs = myInvoices();
+  const active = os.filter(o => !['DELIVERED', 'REJECTED', 'CANCELLED'].includes(o.status)).length;
+  const pendInv = invs.filter(f => f.balance > 0);
+  const totalPurchases = os.filter(o => !['REJECTED', 'CANCELLED', 'DRAFT'].includes(o.status)).reduce((a, o) => a + o.subtotal, 0);
+  const recent = os.slice(0, 4).map(o => '<tr><td><a href="#/portal/pedidos/' + o.id + '" data-action="nav" data-link="#/portal/pedidos/' + o.id + '"><b>' + o.code + '</b></a></td>' +
+    '<td class="num small">' + fdate(o.createdAt) + '</td><td class="num">' + o.items.length + '</td><td class="num">' + money(o.subtotal) + '</td><td>' + statusBadge(o.status) + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Hola, ' + esc(me().name.split(' ')[0]) + ' 👋</h1><div class="breadcrumb">' + esc(myCompany().tradeName) + ' · cuenta aprobada desde ' + fdate(myCompany().approvedAt) + '</div></div>' +
+    '<div class="flex"><button class="btn btn-primary btn-sm" data-action="nav" data-link="#/catalogo">🛒 Nueva compra</button>' +
+    '<button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/contenedores">🚢 Nuevo contenedor</button></div></div>' +
+    '<div class="kpi-grid">' +
+    kpi('Pedidos activos', active, 'de ' + os.length + ' totales', '📦') +
+    kpi('Cotizaciones pendientes', qs.filter(q => ['DRAFT', 'SENT'].includes(q.status)).length, '', '🧾') +
+    kpi('Contenedores guardados', cs.length, 'borradores comerciales', '🚢') +
+    kpi('Envíos en tránsito', shs.filter(s => ['IN_TRANSIT', 'DEPARTURE', 'LOADING', 'CONSOLIDATION', 'PREPARATION'].includes(s.status)).length, '', '🚚') +
+    kpi('Facturas pendientes', pendInv.length, pendInv.length ? 'saldo ' + money(pendInv.reduce((a, f) => a + f.balance, 0)) : 'todo al día', '💳') +
+    kpi('Total de compras', money(totalPurchases), 'histórico sin impuestos', '📈') +
+    '</div>' +
+    '<div class="grid-2">' +
+    '<div class="panel"><h2>Últimos pedidos <a class="right" href="#/portal/pedidos" data-action="nav" data-link="#/portal/pedidos">Ver todos →</a></h2>' +
+    table(['Código', 'Fecha', 'Líneas', 'Importe', 'Estado'], recent) + '</div>' +
+    '<div class="panel"><h2>Actividad reciente</h2>' +
+    (shs.length ? shs.slice(0, 2).map(s => '<div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border)"><div><b class="small">' + s.code + '</b><div class="small muted">' + esc(s.origin) + ' → ' + esc(s.destination) + '</div></div>' + '<span class="badge ' + (s.status === 'IN_TRANSIT' ? 'badge-info' : s.status === 'DELIVERED' ? 'badge-ok' : 'badge-warn') + '">' + SHIP_LABEL[s.status] + '</span></div>').join('') : '') +
+    (S.containers.length ? S.containers.slice(0, 2).map(c => { const cc = containerCalc(c); return '<div class="flex-between" style="padding:9px 0"><div><b class="small">' + esc(c.name) + '</b><div class="small muted">' + esc(c.code) + ' · ' + vol3(cc.volumeM3) + '</div></div><span class="badge badge-neutral">' + $n1.format(cc.pct) + '% ocup.</span></div>'; }).join('') : '') +
+    '<div class="mt-16 small muted">Las notificaciones nuevas aparecen en la campana 🔔 del encabezado.</div></div></div>';
+}
+function vCustOrders() {
+  const rows = myOrders().map(o => '<tr><td><a href="#/portal/pedidos/' + o.id + '" data-action="nav" data-link="#/portal/pedidos/' + o.id + '"><b>' + o.code + '</b></a></td>' +
+    '<td class="num small">' + fdate(o.createdAt) + '</td><td class="small">' + o.items.length + ' líneas · ' + vol3(o.volumeM3) + '</td>' +
+    '<td class="num"><b>' + money(o.subtotal) + '</b></td><td>' + statusBadge(o.status) + '</td>' +
+    '<td class="actions-cell"><button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/pedidos/' + o.id + '">Detalle</button></td></tr>').join('');
+  return '<div class="page-head"><div><h1>Mis pedidos</h1><div class="breadcrumb">Solicitudes formales con historial de estados</div></div>' +
+    '<button class="btn btn-primary btn-sm" data-action="nav" data-link="#/catalogo">Nuevo pedido</button></div>' +
+    (myOrders().length ? table(['Código', 'Fecha', 'Contenido', 'Importe', 'Estado', ''], rows, 640) : emptyState('📦', 'Todavía no tienes pedidos', 'Convierte tu carrito en un pedido para comenzar.', '<button class="btn btn-primary" data-action="nav" data-link="#/catalogo">Explorar catálogo</button>'));
+}
+function vCustOrder(id) {
+  const o = S.orders.find(x => x.id === id && x.companyId === me().company);
+  if (!o) return '<h1>Pedido no encontrado</h1>';
+  const doneIdx = ORDER_FLOW.indexOf(o.status);
+  const items = o.items.map(i => '<tr><td><div class="flex"><span style="font-size:20px">' + i.icon + '</span><div><b class="small">' + esc(i.name) + '</b><div class="small muted">' + esc(i.sku) + '</div></div></div></td>' +
+    '<td class="num">' + i.qty + ' ' + (i.unitType === 'BULK' ? 'bultos × ' + i.unitsPerPack : 'uds') + '</td><td class="num">' + money(i.unitPrice) + '</td><td class="num">' + money(i.lineTotal) + '</td></tr>').join('');
+  const inv = S.invoices.find(f => f.orderCode === o.code);
+  return '<div class="breadcrumb"><a href="#/portal/pedidos" data-action="nav" data-link="#/portal/pedidos">Pedidos</a> / ' + o.code + '</div>' +
+    '<div class="page-head"><div><h1>' + o.code + ' ' + statusBadge(o.status) + '</h1><div class="breadcrumb">Creado el ' + fdate(o.createdAt) + ' · Origen: ' + ({ DIRECT: 'Catálogo', FROM_QUOTATION: 'Cotización ' + (o.quotationCode || ''), FROM_CONTAINER: 'Contenedor comercial' }[o.origin]) + '</div></div>' +
+    (inv ? '<button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/facturas/' + inv.id + '">💳 Ver factura ' + inv.code + '</button>' : '') + '</div>' +
+    '<div class="grid-2">' +
+    '<div class="panel"><h2>Productos (snapshot congelado)</h2>' + table(['Producto', 'Cantidad', 'Precio unit.', 'Importe'], items, 560) +
+    '<div class="flex-between mt-16"><span>Subtotal</span><b class="num">' + money(o.subtotal) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Volumen total</span><b class="num">' + vol3(o.volumeM3) + ' · ' + volFt(o.volumeM3) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Peso total</span><b class="num">' + kg(o.weightKg) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Condiciones de pago</span><span>' + esc(o.terms) + '</span></div></div>' +
+    '<div class="panel"><h2>Historial de estados</h2>' + timelineHTML(o.history.slice().reverse(), o.history.length - 1, STATUS_LABEL) + '</div></div>';
+}
+function vCustQuotations() {
+  const rows = myQuotations().map(q => '<tr><td><a href="#/portal/cotizaciones/' + q.id + '" data-action="nav" data-link="#/portal/cotizaciones/' + q.id + '"><b>' + q.code + '</b></a></td>' +
+    '<td class="num small">' + fdate(q.createdAt) + '</td><td class="num">' + money(q.total) + '</td>' +
+    '<td class="small">' + (q.validUntil ? 'vence ' + fdate(q.validUntil) : '—') + '</td><td>' + qtBadge(q.status) + '</td>' +
+    '<td class="actions-cell"><button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/cotizaciones/' + q.id + '">Ver</button></td></tr>').join('');
+  return '<div class="page-head"><div><h1>Cotizaciones</h1><div class="breadcrumb">Propuestas del equipo comercial con vigencia y condiciones</div></div>' +
+    '<button class="btn btn-primary btn-sm" data-action="nav" data-link="#/carrito">Solicitar desde carrito</button></div>' +
+    (myQuotations().length ? table(['Código', 'Fecha', 'Total', 'Vigencia', 'Estado', ''], rows, 620) : emptyState('🧾', 'Sin cotizaciones', 'Solicita una cotización desde tu carrito o contenedor comercial.'));
+}
+function vCustQuotation(id) {
+  const q = S.quotations.find(x => x.id === id && x.companyId === me().company);
+  if (!q) return '<h1>Cotización no encontrada</h1>';
+  const items = q.items.map(i => '<tr><td><b class="small">' + esc(i.name) + '</b><div class="small muted">' + esc(i.sku) + '</div></td>' +
+    '<td class="num">' + i.qty + ' ' + (i.unitType === 'BULK' ? 'bultos × ' + i.unitsPerPack : 'uds') + '</td><td class="num">' + money(i.unitPrice) + '</td><td class="num">' + money(i.lineTotal) + '</td></tr>').join('');
+  return '<div class="breadcrumb"><a href="#/portal/cotizaciones" data-action="nav" data-link="#/portal/cotizaciones">Cotizaciones</a> / ' + q.code + '</div>' +
+    '<div class="page-head"><div><h1>' + q.code + ' ' + qtBadge(q.status) + '</h1><div class="breadcrumb">Emitida el ' + (q.sentAt ? fdate(q.sentAt) : fdate(q.createdAt)) + (q.validUntil ? ' · válida hasta ' + fdate(q.validUntil) : '') + '</div></div>' +
+    (q.status === 'SENT' ? '<div class="flex"><button class="btn btn-primary btn-sm" data-action="quote-accept" data-id="' + q.id + '">✔ Aceptar cotización</button>' +
+      '<button class="btn btn-danger btn-sm" data-action="quote-reject" data-id="' + q.id + '">Rechazar</button></div>' : '') + '</div>' +
+    '<div class="grid-2"><div class="panel"><h2>Líneas aprobadas (snapshot)</h2>' + table(['Producto', 'Cantidad', 'Precio unit.', 'Importe'], items, 540) +
+    '<div class="flex-between mt-16"><span>Subtotal</span><b class="num">' + money(q.subtotal) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Gastos adicionales</span><b class="num">' + money(q.extraCharges) + '</b></div>' +
+    '<div class="flex-between mt-8"><span>Total cotizado</span><b class="num" style="font-size:18px">' + money(q.total) + '</b></div>' +
+    '<div class="small muted mt-8">Al aceptar, se crea el pedido con estos precios congelados; cambios posteriores del catálogo no lo afectan.</div></div>' +
+    '<div class="panel"><h2>Condiciones comerciales</h2><p class="small">' + esc(q.conditions || '—') + '</p>' +
+    '<hr class="sep"><h2>Documentos</h2><div class="small">📄 ' + q.code + '.pdf <span class="muted">· generado por el sistema</span></div></div></div>';
+}
+function vCustContainers() {
+  const cards = S.containers.map(c => {
+    const cc = containerCalc(c);
+    return '<div class="panel" style="margin-bottom:12px"><div class="flex-between">' +
+      '<div><b>' + esc(c.name) + '</b> <span class="badge badge-neutral">' + esc(c.code) + '</span> <span class="badge badge-primary">' + esc(cc.type.name) + '</span> <span class="badge ' + (c.status === 'DRAFT' ? 'badge-neutral' : c.status === 'SENT' ? 'badge-info' : 'badge-ok') + '">' + ({ DRAFT: 'Borrador', SENT: 'Solicitud enviada', CONVERTED: 'Convertido en pedido', ARCHIVED: 'Archivado' }[c.status]) + '</span>' +
+      '<div class="small muted mt-8">' + c.items.length + ' productos · ' + vol3(cc.volumeM3) + ' · ' + kg(cc.weightKg) + ' · valor ' + money(cc.value) + '</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/contenedores/' + c.id + '">Editar</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="container-duplicate" data-id="' + c.id + '">Duplicar</button>' +
+      '<button class="btn btn-accent btn-sm" data-action="container-quote" data-id="' + c.id + '">Cotizar</button>' +
+      '<button class="btn btn-danger btn-sm" data-action="container-delete" data-id="' + c.id + '">Eliminar</button></div></div>' +
+      '<div class="mt-8">' + occMeter(cc.pct, 90) + '<div class="progress-legend"><span>Ocupación: <b>' + $n1.format(cc.pct) + '%</b> de ' + vol3(cc.type.plan) + '</span><span>Libre: ' + vol3(cc.remaining) + '</span></div></div></div>';
+  }).join('');
+  return '<div class="page-head"><div><h1>Contenedores comerciales</h1><div class="breadcrumb">Borradores de compra por volumen — no son contenedores marítimos</div></div>' +
+    '<button class="btn btn-primary btn-sm" data-action="container-new">➕ Nuevo contenedor</button></div>' +
+    (S.containers.length ? cards : emptyState('🚢', 'Sin contenedores comerciales', 'Crea un borrador, agrupa productos y calcula la ocupación del contenedor.', '<button class="btn btn-primary" data-action="container-new">Crear mi primer contenedor</button>'));
+}
+function vContainerBuilder(id) {
+  const c = S.containers.find(x => x.id === id);
+  if (!c) return '<h1>Contenedor no encontrado</h1>';
+  const cc = containerCalc(c);
+  const typeCards = SEED.containerTypes.map(t => { const tc = typeCaps(t.id); return '<div class="type-card' + (c.typeId === t.id ? ' sel' : '') + '" data-action="container-type" data-id="' + t.id + '"><b>' + esc(t.name) + '</b><span>' + vol3(tc.plan) + ' útiles</span><span>' + kg(tc.payload) + ' máx.</span></div>'; }).join('');
+  const items = cc.items.map(i => '<tr><td><div class="flex"><span style="font-size:20px">' + i.product.icon + '</span><div><b class="small">' + esc(i.name) + '</b><div class="small muted">' + esc(i.sku) + ' · bulto ' + i.product.upb + ' uds · ' + $n2.format(i.product.volFt3) + ' ft³</div></div></div></td>' +
+    '<td class="small">' + (i.unitType === 'BULK' ? 'Bultos' : 'Unidades') + '</td>' +
+    '<td><input type="number" min="1" class="num" value="' + i.qty + '" data-change="container-qty" data-id="' + c.id + '|' + i.productId + '|' + i.unitType + '" style="width:76px;border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td>' +
+    '<td class="num">' + money(i.lineTotal) + '</td><td class="num small">' + vol3(i.volM3) + '<br>' + $n1.format(i.wKg) + ' kg</td>' +
+    '<td class="actions-cell"><button class="btn btn-ghost btn-sm" data-action="container-item-remove" data-id="' + c.id + '|' + i.productId + '|' + i.unitType + '">Quitar</button></td></tr>').join('');
+  return '<div class="breadcrumb"><a href="#/portal/contenedores" data-action="nav" data-link="#/portal/contenedores">Contenedores</a> / ' + esc(c.code) + '</div>' +
+    '<div class="page-head"><div><h1>' + esc(c.name) + '</h1><div class="breadcrumb">' + esc(c.code) + ' · borrador editable · guardado automático</div></div>' +
+    '<div class="flex" style="flex-wrap:wrap">' +
+    '<input id="cname" value="' + esc(c.name) + '" data-change="container-name" data-id="' + c.id + '" style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;max-width:200px">' +
+    '<button class="btn btn-accent btn-sm" data-action="container-quote" data-id="' + c.id + '">🧾 Solicitar cotización</button>' +
+    '<button class="btn btn-primary btn-sm" data-action="container-order" data-id="' + c.id + '">📦 Convertir en pedido</button></div></div>' +
+    '<div class="builder-layout"><div>' +
+    '<div class="panel"><h2>Tipo de contenedor de referencia</h2><div class="type-cards">' + typeCards + '</div>' +
+    '<p class="small muted">Las capacidades son de referencia y configurables por administración; no son garantía de carga. La distribución final la evalúa Logística.</p></div>' +
+    '<div class="panel mt-16"><h2>Agregar producto</h2>' +
+    '<div class="flex" style="gap:10px;flex-wrap:wrap;align-items:flex-end">' +
+    '<div class="field" style="flex:2;min-width:200px;margin:0"><label>Producto</label><select id="add-prod">' + SEED.products.map(p => '<option value="' + p.id + '">' + esc(p.sku) + ' — ' + esc(p.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field" style="margin:0"><label>Unidad</label><select id="add-unit"><option value="BULK">Bulto</option><option value="UNIT">Unidad</option></select></div>' +
+    '<div class="field" style="margin:0"><label>Cantidad</label><input type="number" id="add-qty" min="1" value="1" style="width:80px"></div>' +
+    '<button class="btn btn-primary" data-action="container-add" data-id="' + c.id + '">Agregar</button></div></div>' +
+    '<div class="panel mt-16"><h2>Productos en el contenedor (' + c.items.length + ')</h2>' +
+    (c.items.length ? table(['Producto', 'Unidad', 'Cant.', 'Importe', 'Vol./Peso', ''], items, 620) : emptyState('📦', 'Contenedor vacío', 'Agrega productos del catálogo para calcular el volumen.')) + '</div></div>' +
+    '<div class="panel"><h2>Ocupación estimada</h2>' +
+    '<div class="occ-num num">' + $n1.format(cc.pct) + '%</div>' +
+    '<div class="mt-8">' + occMeter(cc.pct, 90) + '</div>' +
+    '<div class="progress-legend"><span>Volumen: <b class="num">' + vol3(cc.volumeM3) + '</b></span><span>Libre: <b class="num">' + vol3(cc.remaining) + '</b></span></div>' +
+    '<hr class="sep">' +
+    '<div class="flex-between small"><span>Capacidad útil (' + esc(cc.type.name) + ')</span><b class="num">' + vol3(cc.type.plan) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Capacidad nominal</span><b class="num">' + vol3(cc.type.nominal) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Peso estimado</span><b class="num">' + kg(cc.weightKg) + ' / ' + kg(cc.type.payload) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Valor comercial</span><b class="num">' + money(cc.value) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Peso vs. payload</span><b class="num">' + $n1.format(cc.wPct) + '%</b></div>' +
+    (cc.warnings.length ? cc.warnings.map(w => '<div class="warn-box">⚠️ ' + esc(w) + '</div>').join('') : '<div class="ok-box">✅ El volumen y el peso estimados están dentro de los límites de referencia.</div>') +
+    '<hr class="sep"><div class="flex" style="gap:8px;flex-wrap:wrap">' +
+    '<button class="btn btn-ghost btn-sm" data-action="container-duplicate" data-id="' + c.id + '">Duplicar</button>' +
+    '<button class="btn btn-danger btn-sm" data-action="container-delete" data-id="' + c.id + '">Eliminar borrador</button></div></div></div>';
+}
+function vCustShipments() {
+  const flow = SHIP_FLOW;
+  const cards = myShipments().map(s => {
+    const idx = flow.indexOf(s.status);
+    const pct = (idx + 1) / flow.length * 100;
+    return '<div class="panel" style="margin-bottom:12px"><div class="flex-between"><div><b>' + s.code + '</b> <span class="badge ' + (s.status === 'IN_TRANSIT' ? 'badge-info' : s.status === 'DELIVERED' ? 'badge-ok' : 'badge-warn') + '">' + SHIP_LABEL[s.status] + '</span>' +
+      '<div class="small muted mt-8">' + esc(s.origin) + ' → ' + esc(s.destination) + ' · ' + esc(s.carrier) + (s.containerCode ? ' · ' + s.containerCode : '') + '</div>' +
+      '<div class="small muted">ETD ' + fdate(s.etd) + ' · ETA ' + fdate(s.eta) + '</div></div>' +
+      '<button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/envios/' + s.id + '">Seguimiento</button></div>' +
+      '<div class="mt-8">' + occMeter(pct) + '</div><div class="progress-legend"><span>Progreso logístico (' + (idx + 1) + '/' + flow.length + ')</span><span>' + s.orders.join(', ') + '</span></div></div>';
+  }).join('');
+  return '<div class="page-head"><div><h1>Seguimiento de envíos</h1><div class="breadcrumb">Solo la información de tus pedidos · actualizado por Logística</div></div></div>' +
+    (myShipments().length ? cards : emptyState('🚚', 'Sin envíos', 'Cuando un pedido entre en logística aparecerá aquí.'));
+}
+function vCustShipment(id) {
+  const s = S.shipments.find(x => x.id === id && x.companyId === me().company);
+  if (!s) return '<h1>Envío no encontrado</h1>';
+  const idx = SHIP_FLOW.indexOf(s.status);
+  return '<div class="breadcrumb"><a href="#/portal/envios" data-action="nav" data-link="#/portal/envios">Envíos</a> / ' + s.code + '</div>' +
+    '<div class="page-head"><div><h1>' + s.code + ' <span class="badge ' + (s.status === 'IN_TRANSIT' ? 'badge-info' : s.status === 'DELIVERED' ? 'badge-ok' : 'badge-warn') + '">' + SHIP_LABEL[s.status] + '</span></h1>' +
+    '<div class="breadcrumb">' + esc(s.origin) + ' → ' + esc(s.destination) + ' · Transportista: ' + esc(s.carrier) + (s.containerCode ? ' · Contenedor ' + s.containerCode : '') + '</div></div></div>' +
+    '<div class="grid-2"><div class="panel"><h2>Línea de tiempo logística</h2>' + timelineHTML(s.events.slice().reverse(), s.events.length - 1, SHIP_LABEL) + '</div>' +
+    '<div class="panel"><h2>Detalle</h2>' +
+    '<div class="flex-between small"><span>Pedidos incluidos</span><b>' + s.orders.join(', ') + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Volumen</span><b class="num">' + vol3(s.volumeM3) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Peso</span><b class="num">' + kg(s.weightKg) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>ETD / ETA</span><b class="num">' + fdate(s.etd) + ' / ' + fdate(s.eta) + '</b></div>' +
+    '<hr class="sep"><h2>Documentos</h2><div class="small">📄 Bill of Lading — ' + s.code + '.pdf</div><div class="small mt-8">📄 Packing list — ' + s.code + '.pdf</div></div></div>';
+}
+function vCustInvoices() {
+  const rows = myInvoices().map(f => '<tr><td><a href="#/portal/facturas/' + f.id + '" data-action="nav" data-link="#/portal/facturas/' + f.id + '"><b>' + f.code + '</b></a></td>' +
+    '<td class="small">' + f.orderCode + '</td><td class="num small">' + fdate(f.issueDate) + '</td><td class="num small">' + fdate(f.dueDate) + '</td>' +
+    '<td class="num">' + money(f.total) + '</td><td class="num">' + money(f.paidTotal) + '</td><td class="num"><b>' + money(f.balance) + '</b></td>' +
+    '<td>' + ({ ISSUED: '<span class="badge badge-warn">Emitida</span>', PARTIALLY_PAID: '<span class="badge badge-info">Pago parcial</span>', PAID: '<span class="badge badge-ok">Pagada</span>', OVERDUE: '<span class="badge badge-danger">Vencida</span>', CANCELLED: '<span class="badge badge-neutral">Anulada</span>' }[f.status]) + '</td>' +
+    '<td class="actions-cell">' + (f.balance > 0 ? '<button class="btn btn-primary btn-sm" data-action="nav" data-link="#/portal/facturas/' + f.id + '">Registrar pago</button>' : '<button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/portal/facturas/' + f.id + '">Ver</button>') + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Facturas y pagos</h1><div class="breadcrumb">Pagos por transferencia con comprobante · saldos recalculados</div></div></div>' +
+    (myInvoices().length ? table(['Factura', 'Pedido', 'Emisión', 'Vencimiento', 'Total', 'Pagado', 'Saldo', 'Estado', ''], rows, 800) : emptyState('💳', 'Sin facturas', 'Las facturas aparecerán cuando se emitan para tus pedidos.'));
+}
+function vCustInvoice(id) {
+  const f = S.invoices.find(x => x.id === id && x.companyId === me().company);
+  if (!f) return '<h1>Factura no encontrada</h1>';
+  const pays = f.payments.map(p => '<tr><td class="small">' + p.id.toUpperCase() + '</td><td class="num">' + (p.amount === null ? 'Saldo total' : money(p.amount)) + '</td><td>' + ({ BANK_TRANSFER: 'Transferencia', CASH: 'Efectivo', CHECK: 'Cheque', OTHER: 'Otro' }[p.method]) + '</td>' +
+    '<td class="num small">' + fdate(p.paidAt) + '</td><td class="small">' + esc(p.ref || '—') + '</td><td>' + (p.status === 'CONFIRMED' ? '<span class="badge badge-ok">Confirmado</span>' : p.status === 'PENDING' ? '<span class="badge badge-warn">Pendiente</span>' : '<span class="badge badge-danger">Rechazado</span>') + '</td></tr>').join('');
+  return '<div class="breadcrumb"><a href="#/portal/facturas" data-action="nav" data-link="#/portal/facturas">Facturas</a> / ' + f.code + '</div>' +
+    '<div class="page-head"><div><h1>' + f.code + '</h1><div class="breadcrumb">Pedido ' + f.orderCode + ' · Emitida ' + fdate(f.issueDate) + ' · Vence ' + fdate(f.dueDate) + '</div></div></div>' +
+    '<div class="grid-2"><div class="panel"><h2>Estado de la factura</h2>' +
+    '<div class="flex-between"><span>Total</span><b class="num" style="font-size:19px">' + money(f.total) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Pagado</span><b class="num" style="color:var(--ok)">' + money(f.paidTotal) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Saldo pendiente</span><b class="num" style="color:' + (f.balance > 0 ? 'var(--danger)' : 'var(--ok)') + '">' + money(f.balance) + '</b></div>' +
+    (f.balance > 0 ? '<form data-form="pay" data-id="' + f.id + '" class="mt-16"><hr class="sep"><h2>Registrar pago (transferencia)</h2>' +
+      '<div class="form-grid"><div class="field"><label>Importe (USD)</label><input name="amount" type="number" step="0.01" min="0.01" max="' + f.balance + '" value="' + f.balance + '" required></div>' +
+      '<div class="field"><label>Referencia bancaria</label><input name="ref" placeholder="Nº de transferencia" required></div></div>' +
+      '<button class="btn btn-primary" type="submit">Registrar pago con comprobante</button>' +
+      '<p class="small muted mt-8">El pago queda “Pendiente” hasta que Contabilidad lo confirme.</p></form>' : '<div class="ok-box mt-16">✅ Factura pagada en su totalidad.</div>') +
+    '</div><div class="panel"><h2>Pagos registrados</h2>' + table(['Comprobante', 'Importe', 'Método', 'Fecha', 'Referencia', 'Estado'], pays, 520) + '</div></div>';
+}
+function vCustAccount() {
+  const c = myCompany();
+  return '<div class="page-head"><div><h1>Perfil de empresa</h1><div class="breadcrumb">Datos fiscales, contactos y direcciones de entrega</div></div></div>' +
+    '<div class="grid-2even"><div class="panel"><h2>Datos fiscales y comerciales</h2>' +
+    '<table class="spec-table"><tr><th>Razón social</th><td>' + esc(c.legalName) + '</td></tr><tr><th>CUIT / RUT</th><td class="num">' + esc(c.taxId) + '</td></tr>' +
+    '<tr><th>País / ciudad</th><td>' + esc(c.country) + ' · ' + esc(c.city) + '</td></tr><tr><th>Estado de la cuenta</th><td><span class="badge badge-ok">Aprobada</span> desde ' + fdate(c.approvedAt) + '</td></tr>' +
+    '<tr><th>Condiciones de pago</th><td>' + esc(c.terms) + '</td></tr><tr><th>Descuento global</th><td class="num">' + c.discountPct + '%</td></tr>' +
+    '<tr><th>Email / teléfono</th><td>' + esc(c.email) + ' · ' + esc(c.phone) + '</td></tr></table>' +
+    '<hr class="sep"><h2>Personas de contacto</h2>' + c.contacts.map(ct => '<div class="small mt-8"><b>' + esc(ct.name) + '</b> — ' + esc(ct.role) + '<br>' + esc(ct.email) + ' · ' + esc(ct.phone) + '</div>').join('') + '</div>' +
+    '<div class="panel"><h2>Direcciones de entrega</h2>' +
+    c.addresses.map(a => '<div class="panel" style="margin-bottom:10px;padding:12px"><div class="flex-between"><div><b class="small">' + esc(a.label || 'Dirección') + '</b>' + (a.isDefault ? ' <span class="badge badge-primary">Predeterminada</span>' : '') +
+      '<div class="small muted">' + esc(a.line1) + ' · ' + esc(a.city) + ' ' + esc(a.postal || '') + '</div></div>' +
+      (!a.isDefault ? '<button class="btn btn-ghost btn-sm" data-action="address-default" data-id="' + a.id + '">Predeterminar</button>' : '') + '</div></div>').join('') +
+    '<form data-form="address" class="mt-16"><hr class="sep"><h2>Agregar dirección</h2>' +
+    '<div class="field"><label>Etiqueta</label><input name="label" placeholder="Depósito, sucursal…" required></div>' +
+    '<div class="field"><label>Dirección</label><input name="line1" required></div>' +
+    '<div class="form-grid"><div class="field"><label>Ciudad</label><input name="city" required></div><div class="field"><label>Código postal</label><input name="postal"></div></div>' +
+    '<button class="btn btn-primary btn-sm" type="submit">Guardar dirección</button></form></div></div>';
+}
+
+/* =====================================================================
+   PANEL ADMINISTRATIVO
+   ===================================================================== */
+function adminView(seg) {
+  const sub = seg[1] || '';
+  if (sub === '') return vAdmDashboard();
+  if (sub === 'productos') return vAdmProducts();
+  if (sub === 'pedidos') return seg[2] ? vAdmOrder(seg[2]) : vAdmOrders();
+  if (sub === 'cotizaciones') return vAdmQuotations();
+  if (sub === 'clientes') return vAdmCustomers();
+  if (sub === 'proveedores') return vAdmSuppliers();
+  if (sub === 'compras') return vAdmPurchases();
+  if (sub === 'inventario') return vAdmInventory();
+  if (sub === 'logistica') return vAdmLogistics();
+  if (sub === 'finanzas') return vAdmFinance();
+  if (sub === 'configuracion') return vAdmSettings();
+  if (sub === 'auditoria') return vAdmAudit();
+  return '<h1>Admin</h1>';
+}
+function svgBarChart(series, h, colors) {
+  const w = 560, pad = 34, max = Math.max(...series.flatMap(s => s.data)) * 1.15;
+  const n = series[0].data.length, bw = (w - pad * 2) / n;
+  let bars = '', axis = '';
+  for (let i = 0; i < n; i++) {
+    series.forEach((s, si) => {
+      const v = s.data[i], bh = (v / max) * (h - pad * 1.6);
+      const x = pad + i * bw + (si * (bw / series.length)) + 3, y = h - pad - bh;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw / series.length - 6).toFixed(1) + '" height="' + Math.max(bh, 1).toFixed(1) + '" rx="3" fill="' + colors[si] + '"><title>' + s.name + ' ' + s.labels[i] + ': ' + $n0.format(v) + '</title></rect>';
+    });
+    axis += '<text x="' + (pad + i * bw + bw / 2 - 8) + '" y="' + (h - 12) + '" font-size="11" fill="#5A6B7B">' + series[0].labels[i] + '</text>';
+  }
+  return '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Gráfico de barras">' + bars + axis + '</svg>';
+}
+function svgDonut(data) {
+  const total = data.reduce((a, d) => a + d.v, 0) || 1;
+  const cols = { CONFIRMED: '#2E7D5B', PROCESSING: '#0B3B5C', IN_LOGISTICS: '#12517D', IN_TRANSIT: '#2563EB', SUBMITTED: '#E8A33D', DELIVERED: '#5B8C7B', OTHER: '#B9C8D6' };
+  let a0 = -Math.PI / 2, segs = '';
+  data.forEach(d => {
+    const a1 = a0 + (d.v / total) * Math.PI * 2;
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const x0 = 90 + 70 * Math.cos(a0), y0 = 90 + 70 * Math.sin(a0), x1 = 90 + 70 * Math.cos(a1), y1 = 90 + 70 * Math.sin(a1);
+    if (d.v > 0) segs += '<path d="M ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A 70 70 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" fill="none" stroke="' + (cols[d.k] || cols.OTHER) + '" stroke-width="26"><title>' + STATUS_LABEL[d.k] + ': ' + d.v + '</title></path>';
+    a0 = a1;
+  });
+  return '<svg class="chart" viewBox="0 0 180 180" style="max-width:210px" role="img" aria-label="Pedidos por estado">' + segs +
+    '<text x="90" y="86" text-anchor="middle" font-size="26" font-weight="800" fill="#1B2733">' + total + '</text>' +
+    '<text x="90" y="106" text-anchor="middle" font-size="11" fill="#5A6B7B">pedidos</text></svg>';
+}
+function vAdmDashboard() {
+  const os = S.orders, invs = S.invoices;
+  const pending = os.filter(o => ['SUBMITTED', 'UNDER_REVIEW', 'PENDING_ACCEPTANCE', 'PENDING_INFO', 'QUOTED'].includes(o.status)).length;
+  const confirmed = os.filter(o => ['CONFIRMED', 'PROCESSING', 'IN_LOGISTICS', 'IN_TRANSIT'].includes(o.status)).length;
+  const sales = invs.reduce((a, f) => a + f.paidTotal, 0);
+  const pendInv = invs.filter(f => f.balance > 0);
+  const inTransit = S.shipments.filter(s => ['IN_TRANSIT', 'DEPARTURE'].includes(s.status));
+  const volumeAll = os.filter(o => !['REJECTED', 'CANCELLED'].includes(o.status)).reduce((a, o) => a + o.volumeM3, 0);
+  const byStatus = Object.keys(TRANSITIONS).filter(k => os.some(o => o.status === k)).map(k => ({ k, v: os.filter(o => o.status === k).length }));
+  const byStatusFull = ['SUBMITTED', 'PENDING_ACCEPTANCE', 'CONFIRMED', 'PROCESSING', 'IN_TRANSIT', 'DELIVERED'].map(k => ({ k, v: os.filter(o => o.status === k).length }));
+  const series = [{ name: 'Ventas facturadas', labels: SEED.monthly.map(m => m.m), data: SEED.monthly.map(m => m.sales) },
+                  { name: 'Compras a proveedores', labels: SEED.monthly.map(m => m.m), data: SEED.monthly.map(m => m.purchases) }];
+  const recent = os.slice().sort((a, b) => b.code.localeCompare(a.code)).slice(0, 5).map(o => '<tr><td><a href="#/admin/pedidos/' + o.id + '" data-action="nav" data-link="#/admin/pedidos/' + o.id + '"><b>' + o.code + '</b></a></td>' +
+    '<td class="small">' + esc(byId(S.companies, o.companyId).tradeName) + '</td><td class="num">' + money(o.subtotal) + '</td><td>' + statusBadge(o.status) + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Dashboard</h1><div class="breadcrumb">Indicadores reales del modelo de datos (diciembre 2026)</div></div></div>' +
+    '<div class="kpi-grid">' +
+    kpi('Cobranzas del período', money(sales), 'pagos confirmados', '💰') +
+    kpi('Pedidos pendientes', pending, 'requieren acción', '⏳') +
+    kpi('Pedidos confirmados', confirmed, 'en curso', '✅') +
+    kpi('Cotizaciones pendientes', S.quotations.filter(q => q.status === 'SENT').length + S.quotations.filter(q => q.status === 'DRAFT').length, 'enviadas + solicitudes', '🧾') +
+    kpi('Clientes activos', S.companies.filter(c => c.status === 'APPROVED').length, S.companies.filter(c => c.status === 'PENDING').length + ' por aprobar', '🏢') +
+    kpi('Productos disponibles', SEED.products.filter(p => p.stock > 0).length, 'de ' + SEED.products.length, '🏷️') +
+    kpi('Envíos en tránsito', inTransit.length, inTransit.map(s => s.code).join(', ') || '—', '🚢') +
+    kpi('Facturas pendientes', pendInv.length, 'saldo ' + money(pendInv.reduce((a, f) => a + f.balance, 0)), '💳') +
+    kpi('Volumen gestionado', vol3(volumeAll), 'histórico de pedidos', '📐') +
+    kpi('Gastos del período', money(S.expenses.reduce((a, e) => a + e.amount, 0)), '', '📤') +
+    '</div>' +
+    '<div class="grid-2"><div class="panel"><h2>Ventas vs. compras <a class="right" href="#/admin/finanzas">Finanzas →</a></h2>' +
+    svgBarChart(series, 210, ['#0B3B5C', '#E8A33D']) +
+    '<div class="legend"><span><i style="background:#0B3B5C"></i>Ventas facturadas (cobrado)</span><span><i style="background:#E8A33D"></i>Compras a proveedores</span></div></div>' +
+    '<div class="panel"><h2>Pedidos por estado</h2><div style="text-align:center">' + svgDonut(byStatusFull) + '</div>' +
+    '<div class="legend" style="justify-content:center">' + byStatusFull.filter(d => d.v > 0).map(d => '<span><i style="background:' + ({ CONFIRMED: '#2E7D5B', PROCESSING: '#0B3B5C', IN_TRANSIT: '#2563EB', SUBMITTED: '#E8A33D', DELIVERED: '#5B8C7B', IN_LOGISTICS: '#12517D' }[d.k]) + '"></i>' + STATUS_LABEL[d.k] + ' (' + d.v + ')</span>').join('') + '</div></div></div>' +
+    '<div class="panel mt-16"><h2>Operaciones recientes <a class="right" href="#/admin/pedidos">Ver todos →</a></h2>' + table(['Pedido', 'Empresa', 'Importe', 'Estado'], recent, 520) + '</div>';
+}
+function vAdmProducts() {
+  const rows = SEED.products.map(p => '<tr><td class="small"><b>' + esc(p.sku) + '</b></td><td><div class="flex"><span style="font-size:19px">' + p.icon + '</span><b class="small">' + esc(p.name) + '</b></div></td>' +
+    '<td class="small">' + esc(byId(SEED.categories, p.cat).name) + '</td><td class="small">' + esc(byId(SEED.brands, p.brand).name) + '</td>' +
+    '<td class="num">' + money(p.price) + '</td><td class="num small">' + p.upb + ' uds · ' + money(p.bulkPrice) + '</td><td class="num small">' + vol3(r4(p.volFt3 * FT3_M3)) + '</td>' +
+    '<td class="num small">' + $n0.format(stockOf(p)) + '</td><td><span class="badge badge-ok">Activo</span></td></tr>').join('');
+  return '<div class="page-head"><div><h1>Productos</h1><div class="breadcrumb">' + SEED.products.length + ' SKUs · unidades comerciales con equivalencias y volúmenes</div></div>' +
+    '<button class="btn btn-primary btn-sm" data-action="toast-info" data-msg="La ficha completa de alta/edición de productos se implementa en la Fase 3 (Next.js + Prisma).">➕ Nuevo producto</button></div>' +
+    table(['SKU', 'Producto', 'Categoría', 'Marca', 'Precio unit.', 'Bulto', 'Vol. bulto', 'Stock uds', 'Estado'], rows, 860) +
+    '<p class="small muted mt-8">La gestión completa (imágenes, variantes, características, listas de precios) sigue UI_UX_SPEC §4 y BUSINESS_RULES §1.</p>';
+}
+function vAdmOrders() {
+  const rows = S.orders.slice().sort((a, b) => b.code.localeCompare(a.code)).map(o => '<tr><td><a href="#/admin/pedidos/' + o.id + '" data-action="nav" data-link="#/admin/pedidos/' + o.id + '"><b>' + o.code + '</b></a></td>' +
+    '<td class="small">' + esc(byId(S.companies, o.companyId).tradeName) + '</td><td class="num small">' + fdate(o.createdAt) + '</td>' +
+    '<td class="num">' + money(o.subtotal) + '</td><td class="num small">' + vol3(o.volumeM3) + '</td><td>' + statusBadge(o.status) + '</td>' +
+    '<td class="actions-cell"><button class="btn btn-ghost btn-sm" data-action="nav" data-link="#/admin/pedidos/' + o.id + '">Gestionar</button></td></tr>').join('');
+  return '<div class="page-head"><div><h1>Pedidos</h1><div class="breadcrumb">Máquina de estados con historial y permisos por rol</div></div></div>' +
+    table(['Pedido', 'Empresa', 'Fecha', 'Importe', 'Volumen', 'Estado', ''], rows, 760);
+}
+function vAdmOrder(id) {
+  const o = S.orders.find(x => x.id === id);
+  if (!o) return '<h1>Pedido no encontrado</h1>';
+  const nexts = TRANSITIONS[o.status] || [];
+  const items = o.items.map(i => '<tr><td><b class="small">' + esc(i.name) + '</b><div class="small muted">' + esc(i.sku) + '</div></td>' +
+    '<td class="num">' + i.qty + ' ' + (i.unitType === 'BULK' ? 'bultos × ' + i.unitsPerPack : 'uds') + '</td><td class="num">' + money(i.unitPrice) + '</td><td class="num">' + money(i.lineTotal) + '</td></tr>').join('');
+  const company = byId(S.companies, o.companyId);
+  return '<div class="breadcrumb"><a href="#/admin/pedidos" data-action="nav" data-link="#/admin/pedidos">Pedidos</a> / ' + o.code + '</div>' +
+    '<div class="page-head"><div><h1>' + o.code + ' ' + statusBadge(o.status) + '</h1><div class="breadcrumb">' + esc(company.tradeName) + ' · ' + esc(company.legalName) + ' · ' + esc(company.taxId) + '</div></div></div>' +
+    '<div class="grid-2"><div>' +
+    '<div class="panel"><h2>Avanzar estado</h2>' +
+    (nexts.length ? '<div class="flex" style="gap:8px;flex-wrap:wrap">' + nexts.map(n => '<button class="btn ' + (['REJECTED', 'CANCELLED'].includes(n) ? 'btn-danger' : 'btn-primary') + ' btn-sm" data-action="order-status" data-id="' + o.id + '" data-st="' + n + '">' + STATUS_LABEL[n] + '</button>').join('') + '</div>' +
+      '<p class="small muted mt-8">Las transiciones se validan contra la máquina de estados (BUSINESS_RULES §4); el historial y las notificaciones se generan automáticamente.</p>' : '<p class="small muted">Estado terminal: no admite más transiciones.</p>') +
+    '<div class="field mt-16"><label>Nota interna (opcional para la próxima transición)</label><input id="note-' + o.id + '" placeholder="p. ej. Stock confirmado con proveedor"></div>' +
+    '</div>' +
+    '<div class="panel mt-16"><h2>Ítems (snapshot)</h2>' + table(['Producto', 'Cantidad', 'Precio', 'Importe'], items, 520) +
+    '<div class="flex-between mt-16"><span>Subtotal</span><b class="num">' + money(o.subtotal) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Volumen / peso</span><b class="num">' + vol3(o.volumeM3) + ' · ' + kg(o.weightKg) + '</b></div>' +
+    '<div class="flex-between small mt-8"><span>Entrega</span><span class="small">' + esc((byId(SEED.companies, o.companyId).addresses.find(a => a.id === o.deliveryAddressId) || {}).label || '—') + '</span></div></div></div>' +
+    '<div><div class="panel"><h2>Historial de estados</h2>' + timelineHTML(o.history.slice().reverse(), o.history.length - 1, STATUS_LABEL) + '</div>' +
+    '<div class="panel mt-16"><h2>Acciones derivadas</h2>' +
+    '<div class="flex" style="gap:8px;flex-wrap:wrap">' +
+    (o.status === 'CONFIRMED' ? '<button class="btn btn-primary btn-sm" data-action="po-create" data-id="' + o.id + '">📥 Generar orden de compra</button>' : '') +
+    (o.status === 'PROCESSING' ? '<button class="btn btn-primary btn-sm" data-action="shipment-create" data-id="' + o.id + '">🚢 Crear envío</button>' : '') +
+    '<button class="btn btn-ghost btn-sm" data-action="toast-info" data-msg="Generación de PDF por worker (cola BullMQ) en la Fase 6.">📄 Generar PDF</button>' +
+    '</div><p class="small muted mt-8">Origen: ' + ({ DIRECT: 'Pedido directo', FROM_QUOTATION: 'Cotización ' + (o.quotationCode || ''), FROM_CONTAINER: 'Contenedor comercial' }[o.origin]) + '</p></div></div></div>';
+}
+function vAdmQuotations() {
+  const rows = S.quotations.slice().sort((a, b) => b.code.localeCompare(a.code)).map(q => '<tr><td><b>' + q.code + '</b></td>' +
+    '<td class="small">' + esc(byId(S.companies, q.companyId).tradeName) + '</td><td class="num">' + money(q.total) + '</td>' +
+    '<td class="small">' + (q.validUntil ? 'vence ' + fdate(q.validUntil) : '—') + '</td><td>' + qtBadge(q.status) + '</td>' +
+    '<td class="actions-cell">' + (q.status === 'DRAFT' ? '<button class="btn btn-primary btn-sm" data-action="quote-send" data-id="' + q.id + '">Emitir y enviar</button>' : '<span class="small muted">' + (q.acceptedAt ? 'aceptada ' + fdate(q.acceptedAt) : 'enviada ' + (q.sentAt ? fdate(q.sentAt) : '—')) + '</span>') + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Cotizaciones</h1><div class="breadcrumb">Solicitudes de clientes y propuestas emitidas · snapshot inmutable al aceptar</div></div></div>' +
+    table(['Código', 'Empresa', 'Total', 'Vigencia', 'Estado', ''], rows, 700) +
+    '<p class="small muted mt-8">La edición de líneas, descuentos, gastos y condiciones se implementará en la Fase 6 conforme a BUSINESS_RULES §5.</p>';
+}
+function vAdmCustomers() {
+  const rows = S.companies.map(c => '<tr><td><div><b class="small">' + esc(c.tradeName) + '</b><div class="small muted">' + esc(c.legalName) + '</div></div></td>' +
+    '<td class="small num">' + esc(c.taxId) + '</td><td class="small">' + esc(c.country) + '</td>' +
+    '<td>' + (c.status === 'APPROVED' ? '<span class="badge badge-ok">Aprobada</span>' : c.status === 'PENDING' ? '<span class="badge badge-warn">En revisión</span>' : '<span class="badge badge-danger">' + c.status + '</span>') + '</td>' +
+    '<td class="num small">' + S.orders.filter(o => o.companyId === c.id).length + '</td>' +
+    '<td class="actions-cell">' + (c.status === 'PENDING' ? '<button class="btn btn-primary btn-sm" data-action="company-approve" data-id="' + c.id + '">Aprobar</button><button class="btn btn-danger btn-sm" data-action="company-reject" data-id="' + c.id + '">Rechazar</button>' : '<button class="btn btn-ghost btn-sm" data-action="toast-info" data-msg="Perfil completo, notas internas y condiciones comerciales en la Fase 7.">Ver ficha</button>') + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Clientes y empresas</h1><div class="breadcrumb">Aislamiento de datos por empresa en el backend</div></div></div>' +
+    table(['Empresa', 'CUIT/RUT', 'País', 'Estado', 'Pedidos', ''], rows, 780);
+}
+function vAdmSuppliers() {
+  const rows = SEED.suppliers.map(s => '<tr><td><b class="small">' + esc(s.name) + '</b><div class="small muted">' + esc(s.code) + '</div></td>' +
+    '<td class="small">' + esc(s.country) + ' · ' + esc(s.city) + '</td><td class="num small">' + s.lead + ' días</td>' +
+    '<td class="small">' + esc(s.terms) + '</td><td class="num small">' + SEED.products.filter(p => p.sup === s.id).length + ' SKUs</td>' +
+    '<td><span class="badge badge-ok">' + s.status + '</span></td></tr>').join('');
+  return '<div class="page-head"><div><h1>Proveedores</h1><div class="breadcrumb">Administrados internamente · sin marketplace (v1)</div></div></div>' +
+    table(['Proveedor', 'Origen', 'Lead time', 'Condiciones', 'Suministra', 'Estado'], rows, 700);
+}
+function vAdmPurchases() {
+  const pos = S.orders.filter(o => o.status === 'CONFIRMED');
+  const rows = [
+    '<tr><td><b class="small">OC-2026-0031</b></td><td class="small">Guangzhou HomeTech Co.</td><td class="small">ORD-2026-0142</td><td class="num">' + money(490) + '</td><td class="small">' + fdate('2026-11-24') + '</td><td><span class="badge badge-info">CONFIRMED</span></td></tr>',
+    '<tr><td><b class="small">OC-2026-0032</b></td><td class="small">Shenzhen ToolWorks</td><td class="small">ORD-2026-0155</td><td class="num">' + money(2028) + '</td><td class="small">' + fdate('2026-11-30') + '</td><td><span class="badge badge-warn">PARTIAL</span></td></tr>'
+  ].join('');
+  const candidates = pos.map(o => '<tr><td class="small">' + o.code + ' — ' + esc(byId(S.companies, o.companyId).tradeName) + '</td><td class="num">' + money(o.subtotal) + '</td>' +
+    '<td class="actions-cell"><button class="btn btn-primary btn-sm" data-action="po-create" data-id="' + o.id + '">Generar OC</button></td></tr>').join('');
+  return '<div class="page-head"><div><h1>Compras a proveedores</h1><div class="breadcrumb">Órdenes de compra generadas desde pedidos confirmados</div></div></div>' +
+    table(['OC', 'Proveedor', 'Pedido origen', 'Total', 'Fecha', 'Estado'], [rows], 700) +
+    '<div class="panel mt-16"><h2>Pedidos confirmados pendientes de compra</h2>' +
+    (candidates ? table(['Pedido', 'Importe', ''], [candidates], 480) : '<p class="small muted">No hay pedidos confirmados pendientes de generar OC.</p>') +
+    '<p class="small muted mt-8">Recepciones por línea con diferencias/dañados → movimientos de stock (Fase 8).</p></div>';
+}
+function vAdmInventory() {
+  const whs = [{ id: 'w1', code: 'ALM-NBO', name: 'Depósito consolidación Ningbo', city: 'Ningbo, CN' }, { id: 'w2', code: 'ALM-CEN', name: 'Almacén Central', city: 'Buenos Aires, AR' }];
+  const stocks = SEED.products.slice(0, 6).map((p, i) => '<tr><td class="small">' + esc(p.sku) + '</td><td class="small">' + esc(p.name) + '</td>' +
+    '<td class="small">' + (i % 2 ? 'ALM-CEN · A-0' + (i + 1) : 'ALM-NBO · P-0' + (i + 1)) + '</td>' +
+    '<td class="num">' + $n0.format(stockOf(p)) + '</td><td class="num">' + (i < 2 ? 20 : 0) + '</td><td class="num">' + (i === 1 ? 8 : 0) + '</td></tr>').join('');
+  const moves = S.audit.filter(a => a.action.startsWith('inventory') || a.action.startsWith('stock'));
+  const adjRows = [
+    '<tr><td class="small">' + fdate('2026-12-03') + '</td><td><span class="badge badge-info">IN</span></td><td class="small">ELE-FRD-002</td><td class="num">120</td><td class="small">Recepción OC-2026-0031</td></tr>',
+    '<tr><td class="small">' + fdate('2026-11-30') + '</td><td><span class="badge badge-warn">DAMAGE</span></td><td class="small">ELE-LIC-011</td><td class="num">4</td><td class="small">Unidades dañadas en descarga</td></tr>'
+  ].join('');
+  return '<div class="page-head"><div><h1>Inventario</h1><div class="breadcrumb">Stock físico por almacén y ubicación · el stock solo cambia con movimientos registrados</div></div>' +
+    '<button class="btn btn-primary btn-sm" data-action="stock-adjust-open">➕ Registrar ajuste</button></div>' +
+    '<div class="panel"><h2>Existencias</h2>' + table(['SKU', 'Producto', 'Almacén · ubicación', 'Disponible', 'Reservado', 'Dañado'], [stocks], 700) + '</div>' +
+    '<div class="panel mt-16"><h2>Movimientos recientes (libro mayor)</h2>' + table(['Fecha', 'Tipo', 'Producto', 'Cantidad', 'Motivo'], [adjRows], 560) +
+    '<p class="small muted mt-8">Cada movimiento genera un registro histórico y actualiza el stock en la misma transacción (RN-I01/I02).</p></div>' +
+    '<div class="panel mt-16"><h2>Almacenes</h2><div class="flex" style="gap:10px;flex-wrap:wrap">' +
+    whs.map(w => '<div class="kpi" style="min-width:220px"><div class="lbl">🏭 ' + w.code + '</div><b style="font-size:15px">' + w.name + '</b><div class="sub muted">' + w.city + '</div></div>').join('') + '</div></div>';
+}
+function vAdmLogistics() {
+  const pcRows = S.physicalContainers.map(pc => '<tr><td><b class="small">' + pc.code + '</b></td><td class="small">' + pc.type + '</td><td class="small num">' + esc(pc.seal) + '</td>' +
+    '<td class="small">' + esc(pc.carrier) + '</td><td class="small">' + esc(pc.shipmentCode || '—') + '</td>' +
+    '<td class="small">' + pc.items.map(i => i.orderCode + ' (' + byId(S.companies, i.companyId).tradeName + ')').join('<br>') + '</td>' +
+    '<td><span class="badge ' + (pc.status === 'IN_TRANSIT' ? 'badge-info' : pc.status === 'DELIVERED' ? 'badge-ok' : 'badge-warn') + '">' + SHIP_LABEL[pc.status] + '</span></td></tr>').join('');
+  const shRows = S.shipments.map(s => '<tr><td><a href="#/portal/envios/' + s.id + '" data-action="nav" data-link="#/portal/envios/' + s.id + '"><b class="small">' + s.code + '</b></a></td>' +
+    '<td class="small">' + esc(byId(S.companies, s.companyId).tradeName) + '</td><td class="small">' + esc(s.origin) + ' → ' + esc(s.destination) + '</td>' +
+    '<td class="num small">' + vol3(s.volumeM3) + ' · ' + kg(s.weightKg) + '</td><td>' + '<span class="badge ' + (s.status === 'IN_TRANSIT' ? 'badge-info' : s.status === 'DELIVERED' ? 'badge-ok' : 'badge-warn') + '">' + SHIP_LABEL[s.status] + '</span></td>' +
+    '<td class="actions-cell">' + (s.status !== 'DELIVERED' ? '<button class="btn btn-primary btn-sm" data-action="shipment-event-open" data-id="' + s.id + '">＋ Evento</button>' : '—') + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Logística</h1><div class="breadcrumb">Contenedores físicos ≠ contenedores comerciales · consolidación multi-cliente</div></div>' +
+    '<button class="btn btn-primary btn-sm" data-action="toast-info" data-msg="Alta de contenedor físico y plan de carga: Fase 9 (BUSINESS_RULES §8).">➕ Nuevo contenedor físico</button></div>' +
+    '<div class="panel"><h2>Contenedores físicos</h2>' + table(['Contenedor', 'Tipo', 'Sello', 'Transportista', 'Envío', 'Mercancía (consolidada)', 'Estado'], [pcRows], 860) + '</div>' +
+    '<div class="panel mt-16"><h2>Envíos y seguimiento</h2>' + table(['Envío', 'Cliente', 'Ruta', 'Volumen / peso', 'Estado', ''], [shRows], 820) + '</div>';
+}
+function vAdmFinance() {
+  const invRows = S.invoices.map(f => '<tr><td><b class="small">' + f.code + '</b></td><td class="small">' + esc(byId(S.companies, f.companyId).tradeName) + '</td><td class="small">' + f.orderCode + '</td>' +
+    '<td class="num">' + money(f.total) + '</td><td class="num">' + money(f.paidTotal) + '</td><td class="num"><b>' + money(f.balance) + '</b></td>' +
+    '<td>' + ({ ISSUED: '<span class="badge badge-warn">Emitida</span>', PARTIALLY_PAID: '<span class="badge badge-info">Parcial</span>', PAID: '<span class="badge badge-ok">Pagada</span>' }[f.status]) + '</td></tr>').join('');
+  const allPays = [];
+  S.invoices.forEach(f => f.payments.forEach(p => allPays.push({ f, p })));
+  (S.payments || []).forEach(p => { const f = S.invoices.find(x => x.id === p.invoiceId); if (f) allPays.push({ f, p }); });
+  const payRows = allPays.map(({ f, p }) => '<tr><td class="small">' + (p.code || p.id.toUpperCase()) + '</td><td class="small">' + f.code + '</td><td class="num">' + (p.amount === null ? 'Saldo total (' + money(f.total) + ')' : money(p.amount)) + '</td>' +
+    '<td class="small">' + ({ BANK_TRANSFER: 'Transferencia' }[p.method] || p.method) + '</td><td class="small num">' + fdate(p.paidAt) + '</td>' +
+    '<td>' + (p.status === 'CONFIRMED' ? '<span class="badge badge-ok">Confirmado</span>' : '<span class="badge badge-warn">Pendiente</span>') + '</td>' +
+    '<td class="actions-cell">' + (p.status === 'PENDING' ? '<button class="btn btn-primary btn-sm" data-action="payment-confirm" data-id="' + p.id + '">Confirmar</button>' : '<span class="small muted">—</span>') + '</td></tr>').join('');
+  const expRows = S.expenses.map(e => '<tr><td class="small">' + e.code + '</td><td><span class="badge badge-neutral">' + EXPCAT_LABEL[e.category] + '</span></td><td class="small">' + esc(e.desc) + '</td>' +
+    '<td class="small">' + (e.shipmentCode ? esc(e.shipmentCode) : '—') + '</td><td class="num">' + money(e.amount) + '</td><td class="small num">' + fdate(e.date) + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Finanzas</h1><div class="breadcrumb">Facturación, pagos manuales y gastos · saldos transaccionales</div></div></div>' +
+    '<div class="kpi-grid">' +
+    kpi('Cobrado (confirmado)', money(S.invoices.reduce((a, f) => a + f.paidTotal, 0)), '', '💰') +
+    kpi('Por cobrar', money(S.invoices.reduce((a, f) => a + f.balance, 0)), '', '⏳') +
+    kpi('Gastos', money(S.expenses.reduce((a, e) => a + e.amount, 0)), 'transporte, aduana, almacenaje', '📤') +
+    kpi('Pagos pendientes de confirmar', allPays.filter(x => x.p.status === 'PENDING').length, '', '🧾') +
+    '</div>' +
+    '<div class="panel"><h2>Facturas</h2>' + table(['Factura', 'Cliente', 'Pedido', 'Total', 'Pagado', 'Saldo', 'Estado'], [invRows], 760) + '</div>' +
+    '<div class="panel mt-16"><h2>Pagos</h2>' + table(['Comprobante', 'Factura', 'Importe', 'Método', 'Fecha', 'Estado', ''], [payRows], 760) + '</div>' +
+    '<div class="panel mt-16"><h2>Gastos</h2>' + table(['Código', 'Categoría', 'Descripción', 'Envío', 'Importe', 'Fecha'], [expRows], 760) + '</div>';
+}
+function vAdmSettings() {
+  const vis = S.settings.priceVisibility;
+  const capRows = SEED.containerTypes.map(t => { const cur = S.settings.containerCaps ? S.settings.containerCaps[t.id] : null; const plan = cur ? cur.plan : t.plan, payload = cur ? cur.payload : t.payload;
+    return '<tr><td><b class="small">' + esc(t.name) + '</b></td><td class="num small">' + vol3(t.nominal) + '</td>' +
+      '<td><input type="number" step="0.1" min="1" value="' + plan + '" data-change="cap-plan" data-id="' + t.id + '" style="width:110px;border:1px solid var(--border);border-radius:6px;padding:6px 8px"> m³</td>' +
+      '<td><input type="number" step="10" min="100" value="' + payload + '" data-change="cap-payload" data-id="' + t.id + '" style="width:120px;border:1px solid var(--border);border-radius:6px;padding:6px 8px"> kg</td>' +
+      '<td class="small">' + esc(t.dims) + '</td></tr>'; }).join('');
+  return '<div class="page-head"><div><h1>Configuración general</h1><div class="breadcrumb">Parámetros de negocio sin cambios de código</div></div></div>' +
+    '<div class="grid-2even">' +
+    '<div class="panel"><h2>Visibilidad de precios</h2><p class="small muted mb-16">Define quién puede ver precios en el catálogo público (Setting <code>catalog.price_visibility</code>).</p>' +
+    '<div class="radio-row">' +
+    ['PUBLIC', 'REGISTERED', 'APPROVED_ONLY'].map(v => '<label><input type="radio" name="vis" value="' + v + '" data-change="set-visibility"' + (vis === v ? ' checked' : '') + '><span>' + ({ PUBLIC: 'Públicos', REGISTERED: 'Usuarios registrados', APPROVED_ONLY: 'Solo clientes aprobados' }[v]) + '</span></label>').join('') + '</div>' +
+    '<div class="ok-box mt-16" style="margin-top:12px">Cambia al rol “Visitante” en la barra superior para verificar el efecto en el catálogo en tiempo real.</div></div>' +
+    '<div class="panel"><h2>Datos de la empresa</h2><table class="spec-table">' +
+    '<tr><th>Denominación</th><td>' + esc(S.settings.companyName) + '</td></tr>' +
+    '<tr><th>Moneda base</th><td>' + S.settings.currencyBase + ' (tasas de cambio configurables)</td></tr>' +
+    '<tr><th>Impuestos</th><td>Parametrizables por país — sin normativa inventada</td></tr>' +
+    '<tr><th>Métodos de pago</th><td>Transferencia bancaria (manual) · pasarela futura</td></tr>' +
+    '<tr><th>Estados logísticos</th><td>Configurables (catálogo ShipmentStatusType)</td></tr></table></div></div>' +
+    '<div class="panel mt-16"><h2>Tipos de contenedor y capacidades de referencia</h2>' +
+    table(['Tipo', 'Capacidad nominal', 'Capacidad útil de planificación', 'Payload máximo', 'Dimensiones internas'], [capRows], 760) +
+    '<p class="small muted mt-8">Los valores nominales no son garantía de carga (RN-B04). La capacidad útil alimenta la fórmula de ocupación de los contenedores comerciales.</p></div>';
+}
+function vAdmAudit() {
+  const rows = S.audit.slice(0, 40).map(a => '<tr><td class="small num">' + esc(a.at) + '</td><td class="small"><b>' + esc(a.action) + '</b></td>' +
+    '<td class="small">' + esc(a.entityType) + '</td><td class="small">' + esc(a.entityId) + '</td><td class="small">' + esc(a.by) + '</td><td class="small muted">' + esc(a.detail || '') + '</td></tr>').join('');
+  return '<div class="page-head"><div><h1>Auditoría del sistema</h1><div class="breadcrumb">Operaciones críticas con actor, entidad y detalle</div></div></div>' +
+    table(['Fecha', 'Acción', 'Entidad', 'Identificador', 'Actor', 'Detalle'], [rows], 800);
+}
+
+/* =====================================================================
+   VISTAS PÚBLICAS — despachador
+   ===================================================================== */
+function publicView(seg) {
+  const sub = seg[0] || '';
+  if (sub === '') return vHome();
+  if (sub === 'catalogo') return vCatalog();
+  if (sub === 'producto') return vProduct(seg[1]);
+  if (sub === 'contacto') return vContact();
+  if (sub === 'ayuda') return vHelp();
+  if (sub === 'carrito') return vCart();
+  return publicPage('', '<div class="wrap" style="padding:40px 20px">' + emptyState('🧭', 'Página no encontrada', 'La ruta solicitada no existe en el prototipo.') + '</div>' + footerHTML());
+}
+function stockOf(p) { return (p.stock || 0) + ((S.stockAdj && S.stockAdj[p.id]) || 0); }
+function typeCaps(id) {
+  const t = byId(SEED.containerTypes, id);
+  const c = (S.settings.containerCaps || {})[id] || {};
+  return { id: t.id, name: t.name, nominal: t.nominal, plan: c.plan || t.plan, payload: c.payload || t.payload, dims: t.dims };
+}
+
+/* =====================================================================
+   ACCIONES (delegación de eventos)
+   ===================================================================== */
+function go(link) { if (location.hash === link) render(); else location.hash = link; document.getElementById('sidebar')?.classList.remove('open'); }
+
+const ACTIONS = {
+  'nav': el => go(el.dataset.link || '#/'),
+  'page': el => go(el.dataset.link),
+  'toggle-sidebar': () => document.getElementById('sidebar')?.classList.toggle('open'),
+  'modal-close': closeModal,
+  'modal-close-bg': (el, e) => { if (e.target === el) closeModal(); },
+  'open-login': openLogin,
+  'login-as': el => {
+    const u = byId(USERS, el.dataset.id);
+    if (!u) return;
+    S.role = u.role === 'admin' ? 'admin' : 'customer';
+    S.userId = u.id;
+    save(); closeModal();
+    logAudit('auth.login', 'User', u.email, 'Rol ' + (S.role === 'admin' ? 'administrador' : 'cliente'));
+    toast('Sesión iniciada como ' + u.name);
+    go(S.role === 'admin' ? '#/admin' : '#/portal');
+  },
+  'logout': () => {
+    S.role = 'guest'; S.userId = null; save();
+    toast('Sesión cerrada');
+    go('#/');
+  },
+  /* ---- Carrito ---- */
+  'add-cart': el => {
+    if (!isCustomer()) { openLogin(); toast('Ingresa como cliente para comprar', 'warn'); return; }
+    const p = byId(SEED.products, el.dataset.id);
+    addToCart(p.id, 'BULK', p.moq);
+  },
+  'add-cart-form': el => {
+    if (!isCustomer()) { openLogin(); return; }
+    const unit = document.getElementById('pd-unit').value;
+    const qty = Math.max(1, parseInt(document.getElementById('pd-qty').value, 10) || 1);
+    addToCart(el.dataset.id, unit, qty);
+  },
+  'add-container-form': el => {
+    if (!isCustomer()) { openLogin(); return; }
+    const p = byId(SEED.products, el.dataset.id);
+    const unit = document.getElementById('pd-unit').value;
+    const qty = Math.max(1, parseInt(document.getElementById('pd-qty').value, 10) || 1);
+    const cid = document.getElementById('pd-container').value;
+    let c = S.containers.find(x => x.id === cid);
+    if (!c) { c = newContainer(); toast('Se creó el contenedor “' + c.name + '”'); }
+    if (containerAddItem(c, p.id, unit, qty)) { save(); go('#/portal/contenedores/' + c.id); }
+  },
+  'cart-remove': el => { S.cart = S.cart.filter(i => i.productId !== el.dataset.id); save(); render(); },
+  'cart-quote': () => {
+    if (!isCustomer()) { openLogin(); return; }
+    const t = cartTotals();
+    if (!t.items.length) return;
+    if (t.items.some(c => moqError(c.product, c.unitType, c.qty))) { toast('Corrige los mínimos de compra antes de continuar', 'err'); return; }
+    const q = { id: uid(), code: nextCode('quotation'), companyId: me().company, status: 'DRAFT', validUntil: null,
+      createdAt: nowISO().slice(0, 10), sentAt: null, acceptedAt: null, version: null,
+      items: t.items.map(c => ({ productId: c.productId, sku: c.sku, name: c.name, icon: c.icon, unitType: c.unitType, unitsPerPack: c.unitType === 'BULK' ? c.product.upb : 1, qty: c.qty, units: c.units, unitPrice: c.unitPrice, lineTotal: c.lineTotal, volM3: c.volM3, wKg: c.wKg })),
+      subtotal: t.subtotal, volumeM3: t.volumeM3, weightKg: t.weightKg, extraCharges: 0, total: t.subtotal,
+      conditions: 'Solicitud generada por el cliente desde el carrito. El equipo comercial ajustará precios y condiciones.' };
+    S.quotations.unshift(q);
+    S.cart = [];
+    notifyAdmin('ORDER_RECEIVED', 'Solicitud de cotización recibida', q.code + ' de ' + myCompany().tradeName + ' por ' + money(q.total) + '.', '#/admin/cotizaciones');
+    logAudit('quotations.request', 'Quotation', q.code, 'Solicitud desde carrito');
+    save();
+    toast('Solicitud ' + q.code + ' enviada al equipo comercial');
+    go('#/portal/cotizaciones');
+  },
+  'cart-order': () => {
+    if (!isCustomer()) { openLogin(); return; }
+    const t = cartTotals();
+    if (!t.items.length) return;
+    if (t.items.some(c => moqError(c.product, c.unitType, c.qty))) { toast('Corrige los mínimos de compra antes de continuar', 'err'); return; }
+    const o = createOrder(myCompany().id, 'DIRECT', t.items, { note: 'Pedido directo desde catálogo' });
+    S.cart = [];
+    save();
+    toast('Pedido ' + o.code + ' enviado (estado: Enviado)');
+    go('#/portal/pedidos/' + o.id);
+  },
+  /* ---- Contenedores comerciales ---- */
+  'container-new': () => { const c = newContainer(); save(); go('#/portal/contenedores/' + c.id); },
+  'container-type': el => {
+    const c = S.containers.find(x => x.id === currentContainerId());
+    if (!c) return;
+    c.typeId = el.dataset.id; save(); render();
+  },
+  'container-add': el => {
+    const c = S.containers.find(x => x.id === el.dataset.id);
+    const pid = document.getElementById('add-prod').value;
+    const unit = document.getElementById('add-unit').value;
+    const qty = Math.max(1, parseInt(document.getElementById('add-qty').value, 10) || 1);
+    if (containerAddItem(c, pid, unit, qty)) save();
+  },
+  'container-item-remove': el => {
+    const [cid, pid, unit] = el.dataset.id.split('|');
+    const c = S.containers.find(x => x.id === cid);
+    c.items = c.items.filter(i => !(i.productId === pid && i.unitType === unit));
+    save(); render();
+  },
+  'container-duplicate': el => {
+    const c = S.containers.find(x => x.id === el.dataset.id);
+    const d = JSON.parse(JSON.stringify(c));
+    d.id = uid(); d.code = nextCode('container'); d.name = c.name + ' (copia)'; d.status = 'DRAFT'; d.createdAt = nowISO().slice(0, 10);
+    S.containers.unshift(d);
+    logAudit('containers.duplicate', 'CustomerContainer', d.code, 'Copia de ' + c.code);
+    save(); toast('Contenedor duplicado: ' + d.code);
+    go('#/portal/contenedores/' + d.id);
+  },
+  'container-delete': el => confirmModal('Eliminar borrador', 'El contenedor comercial “' + (S.containers.find(x => x.id === el.dataset.id) || {}).name + '” se eliminará. Esta acción no afecta pedidos existentes.', 'Eliminar', 'container-delete-yes', el.dataset.id),
+  'container-delete-yes': el => {
+    S.containers = S.containers.filter(x => x.id !== el.dataset.id);
+    logAudit('containers.delete', 'CustomerContainer', el.dataset.id, 'Borrador eliminado');
+    save(); closeModal(); toast('Contenedor eliminado');
+    go('#/portal/contenedores');
+  },
+  'container-quote': el => {
+    const c = S.containers.find(x => x.id === el.dataset.id);
+    if (!c.items.length) { toast('Agrega productos antes de solicitar la cotización', 'err'); return; }
+    const cc = containerCalc(c);
+    const q = { id: uid(), code: nextCode('quotation'), companyId: me().company, status: 'DRAFT', validUntil: null,
+      createdAt: nowISO().slice(0, 10), sentAt: null, acceptedAt: null, version: null,
+      items: cc.items.map(i => ({ productId: i.productId, sku: i.sku, name: i.name, icon: i.icon, unitType: i.unitType, unitsPerPack: i.unitType === 'BULK' ? i.product.upb : 1, qty: i.qty, units: i.units, unitPrice: i.unitPrice, lineTotal: i.lineTotal, volM3: i.volM3, wKg: i.wKg })),
+      subtotal: cc.value, volumeM3: cc.volumeM3, weightKg: cc.weightKg, extraCharges: 0, total: cc.value,
+      conditions: 'Solicitud generada desde el contenedor comercial ' + c.code + ' (' + cc.type.name + ', ocupación ' + $n1.format(cc.pct) + '%).' };
+    S.quotations.unshift(q);
+    c.status = 'SENT';
+    notifyAdmin('ORDER_RECEIVED', 'Solicitud de cotización (contenedor)', q.code + ' de ' + myCompany().tradeName + ' · ' + vol3(cc.volumeM3) + ' · ocupación ' + $n1.format(cc.pct) + '%.', '#/admin/cotizaciones');
+    logAudit('quotations.request', 'Quotation', q.code, 'Desde contenedor comercial ' + c.code);
+    save();
+    toast('Solicitud ' + q.code + ' enviada con el plan de volumen');
+    go('#/portal/cotizaciones');
+  },
+  'container-order': el => {
+    const c = S.containers.find(x => x.id === el.dataset.id);
+    if (!c.items.length) { toast('Agrega productos antes de convertir', 'err'); return; }
+    const cc = containerCalc(c);
+    const o = createOrder(myCompany().id, 'FROM_CONTAINER', cc.items.map(i => ({ productId: i.productId, sku: i.sku, name: i.name, icon: i.icon, unitType: i.unitType, unitsPerPack: i.unitType === 'BULK' ? i.product.upb : 1, qty: i.qty, units: i.units, unitPrice: i.unitPrice, lineTotal: i.lineTotal, volM3: i.volM3, wKg: i.wKg })),
+      { note: 'Pedido desde contenedor comercial ' + c.code + ' (' + cc.type.name + ')' });
+    c.status = 'CONVERTED';
+    save();
+    toast('Pedido ' + o.code + ' creado desde el contenedor ' + c.code);
+    go('#/portal/pedidos/' + o.id);
+  },
+  /* ---- Cotizaciones ---- */
+  'quote-accept': el => {
+    const q = S.quotations.find(x => x.id === el.dataset.id);
+    q.status = 'ACCEPTED'; q.acceptedAt = nowISO().slice(0, 10); q.version = 1;
+    q.acceptedSnapshot = JSON.parse(JSON.stringify({ items: q.items, total: q.total, conditions: q.conditions, validUntil: q.validUntil }));
+    const o = createOrder(q.companyId, 'FROM_QUOTATION', JSON.parse(JSON.stringify(q.items)), { note: 'Cotización ' + q.code + ' aceptada', quotationCode: q.code, confirmed: true });
+    notifyAdmin('QUOTATION_ACCEPTED', 'Cotización aceptada', q.code + ' aceptada por ' + byId(S.companies, q.companyId).tradeName + '. Pedido ' + o.code + ' creado.', '#/admin/pedidos/' + o.id);
+    logAudit('quotations.accept', 'Quotation', q.code, 'Snapshot congelado · pedido ' + o.code);
+    save();
+    toast('Cotización aceptada — pedido ' + o.code + ' confirmado');
+    go('#/portal/pedidos/' + o.id);
+  },
+  'quote-reject': el => {
+    const q = S.quotations.find(x => x.id === el.dataset.id);
+    q.status = 'REJECTED'; q.rejectedAt = nowISO().slice(0, 10);
+    notifyAdmin('ORDER_UPDATED', 'Cotización rechazada', q.code + ' rechazada por ' + byId(S.companies, q.companyId).tradeName + '.', '#/admin/cotizaciones');
+    logAudit('quotations.reject', 'Quotation', q.code, 'Rechazada por el cliente');
+    save(); toast('Cotización rechazada', 'warn'); render();
+  },
+  'quote-send': el => {
+    const q = S.quotations.find(x => x.id === el.dataset.id);
+    q.status = 'SENT'; q.sentAt = nowISO().slice(0, 10);
+    q.validUntil = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    notifyCompany(q.companyId, 'QUOTATION_ISSUED', 'Cotización emitida', q.code + ' está disponible para revisión. Vence el ' + fdate(q.validUntil) + '.', '#/portal/cotizaciones');
+    logAudit('quotations.send', 'Quotation', q.code, 'Emitida y enviada al cliente');
+    save(); toast(q.code + ' emitida y enviada'); render();
+  },
+  /* ---- Admin: pedidos, estados, derivados ---- */
+  'order-status': el => {
+    const o = S.orders.find(x => x.id === el.dataset.id);
+    const to = el.dataset.st;
+    if (!(TRANSITIONS[o.status] || []).includes(to)) { toast('Transición no permitida: ' + STATUS_LABEL[o.status] + ' → ' + STATUS_LABEL[to], 'err'); return; }
+    const noteEl = document.getElementById('note-' + o.id);
+    o.history.push(hist(o.status, to, me().name, noteEl ? noteEl.value : '', nowISO().slice(0, 16).replace('T', ' ')));
+    o.status = to;
+    if (to === 'DELIVERED') o.deliveredAt = nowISO().slice(0, 10);
+    notifyCompany(o.companyId, to === 'DELIVERED' ? 'DELIVERY_COMPLETED' : 'ORDER_UPDATED', 'Pedido actualizado', o.code + ' → ' + STATUS_LABEL[to], '#/portal/pedidos/' + o.id);
+    logAudit('orders.status_change', 'Order', o.code, STATUS_LABEL[o.history[o.history.length - 1].from] + ' → ' + STATUS_LABEL[to] + (noteEl && noteEl.value ? ' · ' + noteEl.value : ''));
+    save(); toast(o.code + ' → ' + STATUS_LABEL[to]); render();
+  },
+  'po-create': el => {
+    const o = S.orders.find(x => x.id === el.dataset.id);
+    const code = 'OC-2026-' + String(S.counters.order + 7).padStart(4, '0');
+    S.counters.order += 7;
+    logAudit('purchases.create', 'PurchaseOrder', code, 'Generada desde ' + o.code);
+    save();
+    toast('Orden de compra ' + code + ' generada desde ' + o.code + ' (recepción en Fase 8)');
+    render();
+  },
+  'shipment-create': el => {
+    const o = S.orders.find(x => x.id === el.dataset.id);
+    const sh = { id: uid(), code: nextCode('shipment'), companyId: o.companyId, status: 'PREPARATION', carrier: 'OceanLine Shipping', containerCode: null,
+      origin: 'Ningbo, China', destination: myCompany() && o.companyId === 'c1' ? 'Buenos Aires, Argentina' : 'Santiago, Chile',
+      etd: new Date(Date.now() + 26 * 86400000).toISOString().slice(0, 10), eta: new Date(Date.now() + 70 * 86400000).toISOString().slice(0, 10),
+      orders: [o.code], volumeM3: o.volumeM3, weightKg: o.weightKg,
+      events: [{ status: 'PREPARATION', at: nowISO().slice(0, 16).replace('T', ' '), location: 'Ningbo', desc: 'Operación de envío creada por Logística' }] };
+    S.shipments.unshift(sh);
+    notifyCompany(o.companyId, 'SHIPMENT_UPDATED', 'Envío creado', sh.code + ' en preparación para ' + o.code + '.', '#/portal/envios/' + sh.id);
+    logAudit('logistics.shipment_create', 'Shipment', sh.code, 'Para ' + o.code);
+    save(); toast('Envío ' + sh.code + ' creado (estado: Preparación)'); render();
+  },
+  'shipment-event-open': el => {
+    const s = S.shipments.find(x => x.id === el.dataset.id);
+    openModal('<h2>Registrar evento logístico</h2><p class="sub">' + s.code + ' · ' + SHIP_LABEL[s.status] + ' → nuevo estado</p>' +
+      '<form data-form="shipment-event" data-id="' + s.id + '">' +
+      '<div class="field"><label>Estado</label><select name="status">' + SHIP_FLOW.map(st => '<option value="' + st + '"' + (st === s.status ? ' selected' : '') + '>' + SHIP_LABEL[st] + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label>Ubicación</label><input name="loc" placeholder="p. ej. Puerto de Ningbo" required></div>' +
+      '<div class="field"><label>Descripción</label><input name="desc" placeholder="Detalle del evento"></div>' +
+      '<div class="flex" style="justify-content:flex-end;gap:10px"><button type="button" class="btn btn-ghost" data-action="modal-close">Cancelar</button><button class="btn btn-primary" type="submit">Registrar</button></div></form>');
+  },
+  /* ---- Admin: clientes ---- */
+  'company-approve': el => {
+    const c = byId(S.companies, el.dataset.id);
+    c.status = 'APPROVED'; c.approvedAt = nowISO().slice(0, 10);
+    logAudit('companies.approve', 'Company', c.legalName, 'PENDING → APPROVED');
+    save(); toast(c.tradeName + ' aprobada — ya puede ver precios y comprar'); render();
+  },
+  'company-reject': el => {
+    const c = byId(S.companies, el.dataset.id);
+    c.status = 'REJECTED';
+    logAudit('companies.reject', 'Company', c.legalName, 'PENDING → REJECTED');
+    save(); toast(c.tradeName + ' rechazada', 'warn'); render();
+  },
+  /* ---- Admin: finanzas ---- */
+  'payment-confirm': el => {
+    let target = null;
+    S.invoices.forEach(f => { const p = (f.payments || []).find(x => x.id === el.dataset.id); if (p) target = { f, p }; });
+    if (!target) { const p = (S.payments || []).find(x => x.id === el.dataset.id); const f = S.invoices.find(x => x.id === p.invoiceId); target = { f, p }; }
+    target.p.status = 'CONFIRMED';
+    const confirmed = target.f.payments.filter(p => p.status === 'CONFIRMED');
+    target.f.paidTotal = r2(confirmed.reduce((a, p) => a + (p.amount ?? target.f.total), 0));
+    target.f.balance = r2(target.f.total - target.f.paidTotal);
+    target.f.status = target.f.balance <= 0 ? 'PAID' : 'PARTIALLY_PAID';
+    notifyCompany(target.f.companyId, 'PAYMENT_REGISTERED', 'Pago confirmado', 'Pago de ' + money(target.p.amount ?? target.f.total) + ' confirmado en ' + target.f.code + '. Saldo: ' + money(target.f.balance) + '.', '#/portal/facturas/' + target.f.id);
+    logAudit('payments.confirm', 'Payment', String(target.p.id).toUpperCase(), money(target.p.amount ?? target.f.total) + ' en ' + target.f.code);
+    save(); toast('Pago confirmado — saldo recalculado'); render();
+  },
+  'stock-adjust-open': () => {
+    openModal('<h2>Registrar ajuste de stock</h2><p class="sub">Se genera un movimiento del libro mayor (RN-I01) y se actualiza la existencia.</p>' +
+      '<form data-form="stock-adjust">' +
+      '<div class="field"><label>Producto</label><select name="pid">' + SEED.products.map(p => '<option value="' + p.id + '">' + esc(p.sku) + ' — ' + esc(p.name) + '</option>').join('') + '</select></div>' +
+      '<div class="form-grid"><div class="field"><label>Tipo</label><select name="type"><option value="IN">Entrada (IN)</option><option value="OUT">Salida (OUT)</option><option value="DAMAGE">Dañado</option><option value="ADJUSTMENT">Ajuste (+/−)</option></select></div>' +
+      '<div class="field"><label>Cantidad (±)</label><input name="qty" type="number" step="1" value="1" required></div></div>' +
+      '<div class="field"><label>Motivo</label><input name="reason" placeholder="Recepción, inventario cíclico, dañado…" required></div>' +
+      '<div class="flex" style="justify-content:flex-end;gap:10px"><button type="button" class="btn btn-ghost" data-action="modal-close">Cancelar</button><button class="btn btn-primary" type="submit">Registrar movimiento</button></div></form>');
+  },
+  /* ---- Notificaciones ---- */
+  'mark-read': el => { const n = S.notifications.find(x => x.id === el.dataset.id); n.read = true; n.readAt = nowISO(); save(); render(); },
+  'mark-all-read': () => { const aud = isAdmin() ? 'admin' : me().company; S.notifications.forEach(n => { if (n.audience === aud) { n.read = true; n.readAt = nowISO(); } }); save(); render(); },
+  'nav-read': el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (n) n.read = true; save(); go(el.dataset.link); },
+  /* ---- Varios ---- */
+  'filter-cat': el => { CATF.cat = el.dataset.id; CATF.page = 1; go('#/catalogo'); },
+  'clear-filter': el => { CATF[el.dataset.k] = ''; CATF.page = 1; render(); },
+  'pager': el => { CATF.page = Number(el.dataset.p) || 1; render(); },
+  'toast-info': el => toast(el.dataset.msg || 'Disponible en fases siguientes del desarrollo real', 'warn'),
+  'demo-reset': () => { localStorage.removeItem(LS_KEY); S = freshState(); save(); toast('Prototipo restablecido a los datos iniciales'); go('#/'); }
+};
+function currentContainerId() { return (location.hash.split('/') || [])[3]; }
+function newContainer() {
+  const n = S.containers.length + 1;
+  const c = { id: uid(), code: nextCode('container'), name: 'Contenedor comercial ' + n, typeId: '40HC', items: [], status: 'DRAFT', createdAt: nowISO().slice(0, 10) };
+  S.containers.unshift(c);
+  logAudit('containers.create', 'CustomerContainer', c.code, 'Borrador creado');
+  return c;
+}
+function containerAddItem(c, pid, unit, qty) {
+  const p = byId(SEED.products, pid);
+  const err = moqError(p, unit, qty);
+  if (err) { toast(err, 'err'); return false; }
+  const ex = c.items.find(i => i.productId === pid && i.unitType === unit);
+  if (ex) ex.qty += qty; else c.items.push({ productId: pid, unitType: unit, qty });
+  save(); toast(p.name + ' agregado (' + qty + ' ' + (unit === 'BULK' ? 'bultos' : 'uds') + ')'); render();
+  return true;
+}
+function addToCart(pid, unit, qty) {
+  const p = byId(SEED.products, pid);
+  const err = moqError(p, unit, qty);
+  if (err) { toast(err, 'err'); return; }
+  const ex = S.cart.find(i => i.productId === pid && i.unitType === unit);
+  if (ex) ex.qty += qty; else S.cart.push({ productId: pid, unitType: unit, qty });
+  save(); toast(p.name + ' agregado al carrito (' + qty + ' ' + (unit === 'BULK' ? 'bultos' : 'uds') + ')'); render();
+}
+function createOrder(companyId, origin, items, opts) {
+  const t = mkTotals(items);
+  const o = { id: uid(), code: nextCode('order'), companyId, origin, items, subtotal: t.subtotal, volumeM3: t.volumeM3, weightKg: t.weightKg, currency: 'USD',
+    status: 'SUBMITTED', deliveryAddressId: (byId(S.companies, companyId).addresses.find(a => a.isDefault) || {}).id || null,
+    terms: byId(S.companies, companyId).terms, createdAt: nowISO().slice(0, 10), quotationCode: (opts && opts.quotationCode) || null,
+    history: [] };
+  o.history.push(hist(null, 'SUBMITTED', me() ? me().name : 'Sistema', opts && opts.note ? opts.note : '', nowISO().slice(0, 16).replace('T', ' ')));
+  if (opts && opts.confirmed) {
+    o.history.push(hist('SUBMITTED', 'UNDER_REVIEW', 'Sistema', 'Flujo automático por cotización aceptada', nowISO().slice(0, 16).replace('T', ' ')));
+    o.history.push(hist('UNDER_REVIEW', 'CONFIRMED', 'Sistema', 'Cotización aceptada — precios congelados', nowISO().slice(0, 16).replace('T', ' ')));
+    o.status = 'CONFIRMED';
+  }
+  S.orders.unshift(o);
+  notifyAdmin('ORDER_RECEIVED', 'Pedido recibido', o.code + ' de ' + byId(S.companies, companyId).tradeName + ' por ' + money(o.subtotal) + '.', '#/admin/pedidos/' + o.id);
+  logAudit('orders.create', 'Order', o.code, opts && opts.note ? opts.note : 'Nuevo pedido');
+  return o;
+}
+function notifyAdmin(type, title, body, link) {
+  S.notifications.unshift({ id: uid(), audience: 'admin', type, title, body, at: nowISO().slice(0, 16).replace('T', ' '), link, read: false });
+}
+function notifyCompany(companyId, type, title, body, link) {
+  S.notifications.unshift({ id: uid(), audience: companyId, type, title, body, at: nowISO().slice(0, 16).replace('T', ' '), link, read: false });
+}
+
+/* ---------- Eventos de cambio (selects/inputs) ---------- */
+const CHANGES = {
+  'switch-role': el => {
+    const v = el.value;
+    S.role = v === 'guest' ? 'guest' : v;
+    S.userId = v === 'admin' ? 'u1' : v === 'customer' ? 'u3' : null;
+    save();
+    go(v === 'admin' ? '#/admin' : v === 'customer' ? '#/portal' : '#/');
+  },
+  'catf': el => { CATF[el.dataset.k] = el.value; CATF.page = 1; render(); },
+  'cart-unit': el => {
+    const it = S.cart.find(i => i.productId === el.dataset.id);
+    if (!it) return;
+    if (it.unitType !== el.value) { it.unitType = el.value; it.qty = 1; }
+    save(); render();
+  },
+  'cart-qty': el => {
+    const it = S.cart.find(i => i.productId === el.dataset.id);
+    if (!it) return;
+    it.qty = Math.max(1, parseInt(el.value, 10) || 1);
+    save(); render();
+  },
+  'container-qty': el => {
+    const [cid, pid, unit] = el.dataset.id.split('|');
+    const c = S.containers.find(x => x.id === cid);
+    const it = c.items.find(i => i.productId === pid && i.unitType === unit);
+    it.qty = Math.max(1, parseInt(el.value, 10) || 1);
+    save(); render();
+  },
+  'container-name': el => {
+    const c = S.containers.find(x => x.id === el.dataset.id);
+    c.name = el.value || c.name;
+    save();
+  },
+  'set-visibility': el => {
+    S.settings.priceVisibility = el.value;
+    logAudit('settings.update', 'Setting', 'catalog.price_visibility', '→ ' + el.value);
+    save(); toast('Visibilidad de precios actualizada'); render();
+  },
+  'cap-plan': el => {
+    S.settings.containerCaps = S.settings.containerCaps || {};
+    S.settings.containerCaps[el.dataset.id] = Object.assign({ payload: byId(SEED.containerTypes, el.dataset.id).payload }, S.settings.containerCaps[el.dataset.id], { plan: Number(el.value) });
+    save(); toast('Capacidad útil de planificación actualizada');
+  },
+  'cap-payload': el => {
+    S.settings.containerCaps = S.settings.containerCaps || {};
+    S.settings.containerCaps[el.dataset.id] = Object.assign({ plan: byId(SEED.containerTypes, el.dataset.id).plan }, S.settings.containerCaps[el.dataset.id], { payload: Number(el.value) });
+    save(); toast('Payload máximo actualizado');
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.action];
+  if (fn) { if (el.tagName === 'A' || el.tagName === 'BUTTON') e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-change]');
+  if (el && CHANGES[el.dataset.change]) CHANGES[el.dataset.change](el, e);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  const kind = f.dataset.form;
+  const fd = new FormData(f);
+  if (kind === 'search') {
+    CATF.q = (fd.get('q') || '').toString().trim(); CATF.page = 1;
+    if (!location.hash.startsWith('#/catalogo')) go('#/catalogo'); else render();
+  } else if (kind === 'contact') {
+    toast('Consulta enviada — el equipo comercial responde en menos de 24 h hábiles');
+    f.reset();
+  } else if (kind === 'pay') {
+    const inv = S.invoices.find(x => x.id === f.dataset.id);
+    const amount = r2(Number(fd.get('amount')));
+    if (!(amount > 0) || amount > inv.balance) { toast('Importe inválido (máximo ' + money(inv.balance) + ')', 'err'); return; }
+    const p = { id: uid(), amount, method: 'BANK_TRANSFER', status: 'PENDING', paidAt: nowISO().slice(0, 10), ref: fd.get('ref'), by: me().name };
+    inv.payments.push(p);
+    (S.payments = S.payments || []).push(Object.assign({ code: nextCode('payment'), invoiceId: inv.id }, p));
+    notifyAdmin('PAYMENT_REGISTERED', 'Pago registrado por el cliente', 'Comprobante por ' + money(amount) + ' en ' + inv.code + ' (ref. ' + p.ref + ') — pendiente de confirmación.', '#/admin/finanzas');
+    logAudit('payments.register', 'Payment', 'Solicitud', money(amount) + ' en ' + inv.code);
+    save(); toast('Pago registrado — queda pendiente de confirmación por Contabilidad'); render();
+  } else if (kind === 'address') {
+    const c = myCompany();
+    c.addresses.push({ id: uid(), label: fd.get('label'), line1: fd.get('line1'), city: fd.get('city'), postal: fd.get('postal'), isDefault: false });
+    logAudit('account.address_add', 'Address', fd.get('label'), c.tradeName);
+    save(); toast('Dirección agregada'); render();
+  } else if (kind === 'shipment-event') {
+    const s = S.shipments.find(x => x.id === f.dataset.id);
+    const st = fd.get('status');
+    s.status = st;
+    s.events.push({ status: st, at: nowISO().slice(0, 16).replace('T', ' '), location: fd.get('loc'), desc: fd.get('desc') || SHIP_LABEL[st] });
+    notifyCompany(s.companyId, 'SHIPMENT_UPDATED', 'Envío actualizado', s.code + ' → ' + SHIP_LABEL[st] + (fd.get('loc') ? ' (' + fd.get('loc') + ')' : ''), '#/portal/envios/' + s.id);
+    logAudit('logistics.event', 'ShipmentEvent', s.code, SHIP_LABEL[st]);
+    save(); closeModal(); toast('Evento registrado en ' + s.code); render();
+  } else if (kind === 'stock-adjust') {
+    const pid = fd.get('pid');
+    const type = fd.get('type');
+    let qty = Number(fd.get('qty')) || 0;
+    if (type === 'OUT' || type === 'DAMAGE') qty = -Math.abs(qty);
+    if (type === 'IN') qty = Math.abs(qty);
+    S.stockAdj = S.stockAdj || {};
+    S.stockAdj[pid] = (S.stockAdj[pid] || 0) + qty;
+    const p = byId(SEED.products, pid);
+    const mv = { action: 'inventory.movement', entityType: 'StockMovement', entityId: p.sku, by: me().name, at: nowISO().slice(0, 16).replace('T', ' '), detail: type + ' ' + (qty > 0 ? '+' : '') + qty + ' uds · ' + (fd.get('reason') || '') };
+    S.audit.unshift(mv);
+    save(); closeModal(); toast('Movimiento registrado: ' + p.sku + ' ' + type + ' ' + (qty > 0 ? '+' : '') + qty); render();
+  }
+});
+
+/* ---------- Arranque ---------- */
+loadState();
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
