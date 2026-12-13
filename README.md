@@ -27,6 +27,23 @@ Aplicación web Full Stack (Next.js + TypeScript + PostgreSQL + Prisma + Better 
 | `fase-1-analisis-arquitectura` | Fase 1 | Análisis, arquitectura, modelo de datos, reglas de negocio, API, UI/UX, roadmap + prototipo navegable |
 | `fase-2-infraestructura-autenticacion` | Fase 2 | Scaffold Next.js + TS estricto, Better Auth, RBAC, layouts de las 3 áreas, middleware, migración inicial, Docker |
 
+## Ejecutar en local (Fase 2, con Bun)
+
+```bash
+bun install
+cp .env.example .env            # ajusta DATABASE_URL y BETTER_AUTH_SECRET
+docker compose up -d postgres   # PostgreSQL 16 local
+bun run db:migrate              # prisma migrate deploy (migración inicial incluida)
+bun run db:seed                 # roles, permisos, empresas y usuarios demo
+bun run dev                     # http://localhost:3000
+```
+
+**Usuarios demo** (tras el seed): `admin@andinex.demo` (rol ADMIN) y `cliente@andinex.demo` (rol CUSTOMER en Comercial Andina), clave `Andinex#2026`.
+
+Verificaciones: `bun run typecheck` · `bun run lint` · `bun run test` · `bun run build`. La app completa en producción: `docker compose up --build app` (perfil `full`).
+
+**Criterios de aceptación cumplidos (Fase 2):** registro/login sobre PostgreSQL con Better Auth; RBAC con wildcard para SUPER_ADMIN y matriz por rol (tests); **403 real en servidor** para un usuario solo-CUSTOMER que accede a `/admin`; middleware con comprobación barata de cookie; layouts de las tres áreas con estados vacíos.
+
 ## Especificaciones (Fase 1)
 
 - [`docs/PROJECT_SPEC.md`](docs/PROJECT_SPEC.md) — requisitos funcionales/no funcionales y MVP
