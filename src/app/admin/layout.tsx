@@ -21,7 +21,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const links: Array<[string, string, string]> = [
     ["/admin", "📊", "Dashboard"],
-    ["/admin/productos", "🏷️", "Productos (F3)"],
+    ["/admin/productos", "🏷️", "Productos"],
+    ["/admin/categorias", "🗂️", "Categorías"],
+    ["/admin/marcas", "⭐", "Marcas"],
+    ["/admin/proveedores", "🏭", "Proveedores"],
+    ["/admin/precios", "💲", "Listas de precios"],
     ["/admin/clientes", "🏢", "Clientes (F4)"],
     ["/admin/pedidos", "📦", "Pedidos (F6)"],
     ["/admin/inventario", "📐", "Inventario (F8)"],
