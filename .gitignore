@@ -1,0 +1,27 @@
+# dependencias
+node_modules/
+.pnp
+.pnp.js
+
+# next
+.next/
+out/
+build/
+next-env.d.ts
+
+# entorno (nunca versionar secretos)
+.env
+.env.local
+.env*.local
+
+# logs y misc
+*.log
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+
+# prisma
+prisma/*.db
+
+# vitest
+coverage/
