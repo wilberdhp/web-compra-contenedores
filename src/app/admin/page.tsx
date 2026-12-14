@@ -1,40 +1,53 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getSessionContext } from "@/lib/session";
-import { PERMISSIONS, ROLE_PERMISSIONS } from "@/lib/permissions";
-import { EmptyState, } from "@/components/ui/empty-state";
-import { Panel } from "@/components/ui/panel";
+import { can } from "@/lib/permissions";
+import { formatMoney, formatDateTime } from "@/lib/money";
+import { listAudit } from "@/modules/audit/service";
 
 export const metadata: Metadata = { title: "Panel administrativo" };
 
 /**
- * Dashboard de la Fase 2: indicadores reales del modelo RBAC (roles, permisos,
- * usuarios y empresas en PostgreSQL). Los KPIs comerciales llegan en la Fase 7.
+ * Dashboard de la Fase 7: KPIs agregados reales del negocio (pedidos por
+ * estado, ventas comprometidas, empresas por aprobar, cotizaciones activas)
+ * más el pulso de la auditoría operativa (RN-U03).
  */
+
+const ACTIVE_ORDER_STATUSES = ["CONFIRMED", "PROCESSING", "IN_LOGISTICS", "IN_TRANSIT", "DELIVERED"] as const;
+
 export default async function AdminDashboard() {
   const ctx = await getSessionContext();
-  let counts = { roles: 0, permissions: 0, users: 0, companies: 0, assignments: 0 };
-  let dbOk = true;
-  try {
-    const [roles, permissions, users, companies, assignments] = await Promise.all([
-      prisma.role.count(),
-      prisma.permission.count(),
-      prisma.user.count(),
-      prisma.company.count(),
-      prisma.userRole.count(),
-    ]);
-    counts = { roles, permissions, users, companies, assignments };
-  } catch (error) {
-    console.error("dashboard: consultas RBAC no disponibles", error);
-    dbOk = false;
-  }
+  const internal = ctx?.companyId === null;
 
-  const kpis: Array<[string, string, string]> = [
-    ["🛡️", "Roles definidos", String(dbOk ? counts.roles : Object.keys(ROLE_PERMISSIONS).length)],
-    ["🔑", "Permisos en BD", String(dbOk ? counts.permissions : PERMISSIONS.length)],
-    ["👥", "Usuarios", String(dbOk ? counts.users : "—")],
-    ["🏢", "Empresas", String(dbOk ? counts.companies : "—")],
-    ["🔗", "Asignaciones rol-usuario", String(dbOk ? counts.assignments : "—")],
+  const [
+    ordersByStatus, salesByCurrency, companiesByStatus, quotesByStatus,
+    usersActive, productsActive, documentsCount, recentAudit, pendingCompanies,
+  ] = await Promise.all([
+    prisma.order.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.order.groupBy({ by: ["currencyCode"], where: { status: { in: [...ACTIVE_ORDER_STATUSES] }, deletedAt: null }, _sum: { total: true } }),
+    prisma.company.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.quotation.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.user.count({ where: { isActive: true } }),
+    prisma.product.count({ where: { deletedAt: null, status: "ACTIVE" } }),
+    prisma.document.count({ where: { deletedAt: null } }),
+    internal && can(ctx!.roles, "audit.read") ? listAudit(ctx!, { take: 8 }) : Promise.resolve([]),
+    prisma.company.findMany({ where: { status: "PENDING" }, select: { id: true, tradeName: true, legalName: true, createdAt: true }, orderBy: { createdAt: "asc" }, take: 5 }),
+  ]);
+
+  const orderCount = (s: string) => ordersByStatus.find((r) => r.status === s)?._count._all ?? 0;
+  const quoteCount = (s: string) => quotesByStatus.find((r) => r.status === s)?._count._all ?? 0;
+  const companyCount = (s: string) => companiesByStatus.find((r) => r.status === s)?._count._all ?? 0;
+  const pipelineOrders = ACTIVE_ORDER_STATUSES.reduce((sum, s) => sum + orderCount(s), 0);
+
+  const kpis: Array<[string, string, string, string?]> = [
+    ["📦", "Pedidos en pipeline", String(pipelineOrders), `${orderCount("CONFIRMED")} confirmados · ${orderCount("IN_TRANSIT")} en tránsito`],
+    ["💰", "Ventas comprometidas", salesByCurrency.length ? formatMoney(Number(salesByCurrency[0]!._sum.total ?? 0), salesByCurrency[0]!.currencyCode) : "—", salesByCurrency.length > 1 ? `+ ${salesByCurrency.length - 1} otra(s) moneda(s)` : undefined],
+    ["🏢", "Empresas por aprobar", String(companyCount("PENDING")), `${companyCount("APPROVED")} aprobadas · ${companyCount("SUSPENDED")} suspendidas`],
+    ["🧾", "Cotizaciones activas", String(quoteCount("DRAFT") + quoteCount("SENT")), `${quoteCount("ACCEPTED")} aceptadas · ${quoteCount("EXPIRED")} vencidas`],
+    ["👥", "Usuarios activos", String(usersActive), undefined],
+    ["🏷️", "Productos activos", String(productsActive), undefined],
+    ["📄", "Documentos generados", String(documentsCount), "PDF de cotizaciones (RN-Q03)"],
   ];
 
   return (
@@ -43,49 +56,67 @@ export default async function AdminDashboard() {
         <div>
           <h1>Dashboard</h1>
           <div className="breadcrumb">
-            {ctx ? `Sesión: ${ctx.user.email} · roles: ${ctx.roles.join(", ") || "sin roles"}` : ""}
+            Panel administrativo núcleo (Fase 7) {ctx ? `· ${ctx.user.email} · ${ctx.roles.join(", ") || "sin roles"}` : ""}
           </div>
+        </div>
+        <div className="flex gap-2">
+          <Link href="/admin/clientes" className="btn btn-primary btn-sm">Aprobar empresas</Link>
+          <Link href="/admin/auditoria" className="btn btn-ghost btn-sm">🔍 Auditoría</Link>
         </div>
       </div>
 
       <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]">
-        {kpis.map(([icon, label, value]) => (
+        {kpis.map(([icon, label, value, hint]) => (
           <div className="kpi" key={label}>
             <div className="lbl">
               <span aria-hidden>{icon}</span> {label}
             </div>
             <b className="num">{value}</b>
+            {hint ? <div className="text-[11px] text-muted">{hint}</div> : null}
           </div>
         ))}
       </div>
 
-      {!dbOk ? (
-        <p className="form-error mt-4">
-          PostgreSQL no está accesible desde este entorno. Levanta la base de datos con
-          <code className="mx-1 rounded bg-white px-1.5 py-0.5">docker compose up -d postgres</code>
-          y ejecuta <code className="rounded bg-white px-1.5 py-0.5">bun run db:migrate && bun run db:seed</code>.
-        </p>
+      {pendingCompanies.length > 0 ? (
+        <div className="panel mt-5 border-warn">
+          <b className="text-[15px]">Solicitudes de empresas pendientes</b>
+          <ul className="mt-2 grid gap-1.5 text-sm">
+            {pendingCompanies.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-line pb-1.5">
+                <span><b>{c.tradeName ?? c.legalName}</b> <span className="text-xs text-muted">· solicitó acceso {formatDateTime(c.createdAt)}</span></span>
+                <Link className="btn btn-ghost btn-sm" href="/admin/clientes">Revisar</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
-      <div className="mt-6">
-        <Panel title="Criterios de la Fase 2 (según docs/DEVELOPMENT_ROADMAP.md)">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-            <li>Registro e inicio de sesión funcionales sobre PostgreSQL (Better Auth).</li>
-            <li>RBAC con wildcard para SUPER_ADMIN y matriz por rol — verificado en tests/permissions.test.ts.</li>
-            <li>403 real en servidor: un usuario solo-CUSTOMER que abre /admin no ve el panel.</li>
-            <li>Middleware con comprobación barata de cookie; la autorización real vive en el servidor.</li>
-            <li>Layouts de las tres áreas con estados vacíos y navegación.</li>
-          </ul>
-        </Panel>
-      </div>
-
-      <div className="mt-6">
-        <EmptyState
-          icon="🏗️"
-          title="Módulos comerciales en construcción"
-          text="Productos, clientes, pedidos, cotizaciones, compras, inventario, logística y finanzas se activan en las fases 3–9 según el roadmap."
-        />
-      </div>
+      {recentAudit.length > 0 ? (
+        <div className="panel mt-5">
+          <b className="text-[15px]">Últimas operaciones auditadas (RN-U03)</b>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm min-w-[640px]">
+              <thead>
+                <tr className="text-left text-xs text-muted">
+                  <th className="pb-2">Acción</th><th className="pb-2">Entidad</th><th className="pb-2">Actor</th><th className="pb-2">Cambio</th><th className="pb-2">Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentAudit.map((a) => (
+                  <tr key={a.id} className="border-t border-line">
+                    <td className="py-2 font-bold">{a.action}</td>
+                    <td className="text-xs text-muted">{a.entityType}</td>
+                    <td className="text-xs">{a.actorEmail ?? "—"}</td>
+                    <td className="text-xs text-muted num">{JSON.stringify(a.before)} → {JSON.stringify(a.after)}</td>
+                    <td className="text-xs text-muted">{formatDateTime(a.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-muted"><Link className="text-primary" href="/admin/auditoria">Ver auditoría completa con filtros →</Link></p>
+        </div>
+      ) : null}
     </>
   );
 }

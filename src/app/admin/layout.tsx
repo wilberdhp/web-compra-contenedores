@@ -27,12 +27,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/proveedores", "🏭", "Proveedores"],
     ["/admin/precios", "💲", "Listas de precios"],
     ["/admin/clientes", "🏢", "Clientes"],
+    ["/admin/usuarios", "👥", "Usuarios y permisos"],
+    ["/admin/auditoria", "🔍", "Auditoría"],
     ["/admin/pedidos", "📦", "Pedidos"],
     ["/admin/cotizaciones", "🧾", "Cotizaciones"],
     ["/admin/inventario", "📐", "Inventario (F8)"],
     ["/admin/logistica", "🚢", "Logística (F9)"],
     ["/admin/finanzas", "💰", "Finanzas (F9)"],
-    ["/admin/configuracion", "⚙️", "Configuración (F7)"],
+    ["/admin/configuracion", "⚙️", "Configuración"],
   ];
 
   return (

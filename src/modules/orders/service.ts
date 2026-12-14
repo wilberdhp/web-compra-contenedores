@@ -5,6 +5,7 @@ import { can, type PermissionCode } from "@/lib/permissions";
 import { AppError } from "@/lib/errors";
 import type { OrderStatus } from "@prisma/client";
 import { notifyCompany, notifyAdmins } from "@/modules/notifications/service";
+import { writeAudit } from "@/modules/audit/service";
 
 /**
  * Máquina de estados de pedidos (RN-O01…O05) — la tabla de transiciones de
@@ -161,6 +162,9 @@ export async function transitionOrder(ctx: SessionContext, orderId: string, to: 
       },
     });
   });
+
+  // RN-U03: auditoría operativa con antes/después
+  await writeAudit(ctx, { action: "orders.status_change", entityType: "order", entityId: orderId, companyId: order.companyId, before: { status: order.status }, after: { status: to, note: note?.trim() || null } });
 
   // RN-O02: notificaciones según preferencias
   const n = notificationForStatus(order.code, to, order.code);

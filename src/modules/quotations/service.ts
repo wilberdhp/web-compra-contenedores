@@ -7,6 +7,7 @@ import { Prisma, type OrderStatus, type UnitType } from "@prisma/client";
 import { resolveLine, CommercialLineError, revalidateSnapshotLine } from "@/modules/catalog/commercial-line";
 import { notifyCompany, notifyAdmins } from "@/modules/notifications/service";
 import { queueQuotationPdf } from "@/modules/documents/service";
+import { writeAudit } from "@/modules/audit/service";
 
 /**
  * Cotizaciones completas (RN-Q01…Q05):
@@ -410,6 +411,7 @@ export async function issueProposal(ctx: SessionContext, quotationId: string, op
   if (opts?.conditions) patch.conditions = opts.conditions;
 
   await prisma.quotation.update({ where: { id: quotationId }, data: patch });
+  await writeAudit(ctx, { action: "quotations.issued", entityType: "quotation", entityId: quotationId, companyId: q.companyId, before: { status: q.status }, after: { status: "SENT", validUntil: patch.validUntil ?? q.validUntil } });
   const pdfQueued = await queueQuotationPdf(quotationId); // RN-Q03: worker genera y registra Document
 
   await notifyCompany(q.companyId, {
@@ -495,6 +497,7 @@ export async function acceptQuotation(ctx: SessionContext, quotationId: string):
     return { orderCode, orderId: order.id, orderDbId: order.id };
   });
 
+  await writeAudit(ctx, { action: "quotations.accepted", entityType: "quotation", entityId: quotationId, companyId: q.companyId, before: { status: q.status }, after: { status: "ACCEPTED", acceptedVersion: 1, orderId: result.orderId, orderCode: result.orderCode, snapshotItems: q.items.length } });
   await notifyCompany(q.companyId, {
     type: "QUOTATION_ACCEPTED", title: "Propuesta aceptada",
     body: `Aceptaste la propuesta ${q.code}; se generó el pedido ${result.orderCode} pendiente de tu confirmación final.`,
@@ -520,6 +523,7 @@ export async function rejectQuotation(ctx: SessionContext, quotationId: string, 
     where: { id: quotationId },
     data: { status: "REJECTED", rejectedAt: new Date(), internalNotes: `Rechazada por el cliente: ${reason.trim().slice(0, 400)}` },
   });
+  await writeAudit(ctx, { action: "quotations.rejected", entityType: "quotation", entityId: quotationId, companyId: q.companyId, before: { status: q.status }, after: { status: "REJECTED", reason: reason.trim().slice(0, 200) } });
   await notifyAdmins({
     type: "ORDER_UPDATED", title: "Propuesta rechazada",
     body: `La empresa rechazó la propuesta ${q.code}. Motivo: ${reason.trim().slice(0, 200)}`,
@@ -539,6 +543,7 @@ export async function cancelQuotation(ctx: SessionContext, quotationId: string, 
     where: { id: quotationId },
     data: { status: "CANCELLED", internalNotes: `Cancelada por el equipo: ${reason.trim().slice(0, 400)}` },
   });
+  await writeAudit(ctx, { action: "quotations.cancelled", entityType: "quotation", entityId: quotationId, companyId: q.companyId, before: { status: q.status }, after: { status: "CANCELLED", reason: reason.trim().slice(0, 200) } });
 }
 
 /** Revalida líneas snapshot antes de permitir aceptación (RN-K03 coherencia). */

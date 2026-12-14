@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/session";
+import { writeAudit } from "@/modules/audit/service";
 
 function err(backPath: string, message: string): never {
   redirect(`${backPath}?err=${encodeURIComponent(message)}`);
@@ -13,9 +14,9 @@ function ok(backPath: string, message: string): never {
   redirect(`${backPath}?ok=${encodeURIComponent(message)}`);
 }
 
-async function guard(permission: Parameters<typeof requirePermission>[0], backPath: string): Promise<void> {
+async function guard(permission: Parameters<typeof requirePermission>[0], backPath: string) {
   try {
-    await requirePermission(permission);
+    return await requirePermission(permission);
   } catch {
     redirect(`${backPath}?err=${encodeURIComponent("403 — No tienes permiso para realizar esta acción.")}`);
   }
@@ -35,7 +36,7 @@ const priceListSchema = z.object({
 
 export async function upsertPriceList(formData: FormData): Promise<void> {
   const back = "/admin/precios";
-  await guard("price_lists.manage", back);
+  const ctx = await guard("price_lists.manage", back);
   const parsed = priceListSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) err(back, parsed.error.issues[0]?.message ?? "Datos inválidos");
   const d = parsed.data;
@@ -45,8 +46,15 @@ export async function upsertPriceList(formData: FormData): Promise<void> {
     validTo: d.validTo ? new Date(d.validTo) : null,
     isActive: d.isActive,
   };
-  if (d.id) await prisma.priceList.update({ where: { id: d.id }, data });
-  else await prisma.priceList.create({ data });
+  if (d.id) {
+    const before = await prisma.priceList.findUnique({ where: { id: d.id } });
+    await prisma.priceList.update({ where: { id: d.id }, data });
+    await writeAudit(ctx, { action: "pricing.list_update", entityType: "priceList", entityId: d.id, before: before ? { name: before.name, type: before.type, currencyCode: before.currencyCode, isActive: before.isActive } : null, after: data });
+  }
+  else {
+    const created = await prisma.priceList.create({ data });
+    await writeAudit(ctx, { action: "pricing.list_create", entityType: "priceList", entityId: created.id, after: data });
+  }
   revalidatePath("/admin/precios");
   ok(back, `Lista ${d.id ? "actualizada" : "creada"}.`);
 }
