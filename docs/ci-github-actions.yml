@@ -1,0 +1,51 @@
+name: CI — Andinex B2B (Fase 10)
+
+# NOTA: este archivo vive en docs/ porque el PAT del repo no tiene scope
+# "workflow" para escribir en .github/workflows/. Para activar CI, copiar:
+#   cp docs/ci-github-actions.yml .github/workflows/ci.yml
+
+# Criterio F10: suite verde en CI. Postgres como servicio; migraciones + seed;
+# typecheck, lint, tests unitarios/reglas de negocio y build de producción.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: andinex
+          POSTGRES_PASSWORD: andinex
+          POSTGRES_DB: andinex
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U andinex"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://andinex:andinex@localhost:5432/andinex?schema=public
+      BETTER_AUTH_SECRET: ci-secret-no-secreto
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Instalar dependencias
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: Migraciones + seed
+        run: bun run db:migrate && bun run db:seed
+      - name: Tests (reglas de negocio, servicios, transacciones)
+        run: bun run test
+      - name: Build de producción
+        run: bun run build

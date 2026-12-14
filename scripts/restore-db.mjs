@@ -7,7 +7,6 @@
  */
 import { Client } from "pg";
 import { readFileSync } from "node:fs";
-import path from "node:path";
 import { execSync } from "node:child_process";
 
 const srcFile = process.argv[2];

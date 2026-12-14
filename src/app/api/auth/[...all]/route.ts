@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       JSON.stringify({ message: "Demasiados intentos. Espera un momento e inténtalo de nuevo." }),
       {
         status: 429,
-        headers: { "content-type": "application/json", "retry-after": String(rl.retryAfter) },
+        headers: { "content-type": "application/json", "retry-after": String(rl.retryAfter), "x-retry-after": String(rl.retryAfter) },
       },
     );
   }

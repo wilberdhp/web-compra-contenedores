@@ -1,3 +1,4 @@
+import { AppError } from "@/lib/errors";
 import type { SessionContext } from "@/lib/session";
 
 /**
@@ -10,9 +11,11 @@ import type { SessionContext } from "@/lib/session";
 
 const INTERNAL_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "SALES", "SALES_ADMIN", "LOGISTICS", "FINANCE", "AUDITOR", "PURCHASING"]);
 
-export class ForbiddenError extends Error {
+// F10: extiende AppError (código FORBIDDEN) para que las páginas que ya
+// uniformizan NOT_FOUND/FORBIDDEN a 404 (anti-IDOR) lo capturen sin 500.
+export class ForbiddenError extends AppError {
   constructor(message = "403 — Recurso de otra empresa") {
-    super(message);
+    super("FORBIDDEN", message);
     this.name = "ForbiddenError";
   }
 }

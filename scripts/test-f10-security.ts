@@ -114,7 +114,7 @@ async function main() {
     retryAfter = r.headers.get("retry-after") ?? "";
     if (r.status === 429) break;
   }
-  ok(lastStatus === 429 && Number(retryAfter) >= 1, `login fuerza bruta → 429 con Retry-After ${retryAfter}`);
+  ok(lastStatus === 429 && Number(retryAfter) >= 1, `login fuerza bruta → 429 con Retry-After ${retryAfter || "(vacío)"} [último status: ${lastStatus}]`);
 
   console.log(fails === 0 ? "\nF10 AUDITORÍA DE SEGURIDAD — TODAS LAS PRUEBAS PASARON" : `\n✗ ${fails} comprobaciones fallaron`);
   await prisma.$disconnect();

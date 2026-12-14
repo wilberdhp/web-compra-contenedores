@@ -18,21 +18,53 @@ async function login(page: Page, email: string, pwd = password): Promise<void> {
   await page.goto("/login");
   await page.fill("#email", email);
   await page.fill("#password", pwd);
-  const authResponses: string[] = [];
-  page.on("response", (r) => {
-    if (r.url().includes("/api/auth/")) authResponses.push(`${r.status()} ${r.url().split("/api/auth/")[1]}`);
-  });
   await page.click("button[type=submit]");
-  try {
-    await expect.poll(() => page.url(), { timeout: 30_000 }).not.toContain("/login");
-  } catch (e) {
-    console.error("LOGIN FALLIDO:", email, "| respuestas auth:", authResponses.join(" | "), "| body:", (await page.locator("form").textContent())?.slice(0, 200));
-    throw e;
-  }
+  // SPA: el login navega con router.push (pushState) — sondear URL, no eventos
+  await expect.poll(() => page.url(), { timeout: 30_000 }).not.toContain("/login");
 }
 
 async function newContext(browser: import("@playwright/test").Browser): Promise<BrowserContext> {
   return browser.newContext();
+}
+
+/**
+ * Los formularios de Server Actions no envían nada hasta que React hidrata:
+ * un click previo es un no-op silencioso. Espera el marcador de React en el DOM
+ * y reintenta con recarga si el flash no aparece (máx. 3 intentos).
+ */
+async function waitHydrated(page: Page): Promise<void> {
+  await page.waitForLoadState("networkidle");
+  await page
+    .waitForFunction(
+      () => [...Object.keys(document), ...Object.keys(document.body)].some((k) => k.toLowerCase().includes("react")),
+      undefined,
+      { timeout: 20_000 },
+    )
+    .catch(() => undefined); // sin marcador visible: los reintentos cubren el caso
+}
+
+const anyFlash = (p: Page) => p.locator(".banner, .form-ok, .form-error");
+
+/** Acción de servidor con reintentos; devuelve el texto del flash resultado. */
+async function uiAction(
+  page: Page,
+  prepare: () => Promise<unknown>,
+  click: () => Promise<void>,
+  flash: (p: Page) => import("@playwright/test").Locator,
+  matcher: RegExp,
+): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    await prepare();
+    await click();
+    try {
+      await expect(flash(page).getByText(matcher).first()).toBeVisible({ timeout: 6000 });
+      return (await flash(page).first().textContent()) ?? "";
+    } catch {
+      if (attempt >= 3) throw new Error("server action sin efecto tras 3 intentos (hidratación)");
+      await page.reload();
+      await waitHydrated(page);
+    }
+  }
 }
 
 test("flujo completo B2B hasta saldo de factura exacto", async ({ browser }) => {
@@ -100,76 +132,125 @@ test("flujo completo B2B hasta saldo de factura exacto", async ({ browser }) => 
   await cust.locator("button", { hasText: "Aceptar propuesta" }).click();
   await expect(cust.getByText("Pedido generado", { exact: false })).toBeVisible({ timeout: 30_000 });
 
-  // ── 7) admin: confirmar pedido (CONFIRMED) ──
+  // ── 7) admin: confirmar pedido (CONFIRMED; flash real, el botón ya dice "→ CONFIRMED") ──
   await admin.goto("/admin/pedidos");
   const orderRow = admin.locator("tr", { hasText: `E2E ${stamp}` }).first();
   await orderRow.locator("a").first().click();
   await expect(admin).toHaveURL(/\/admin\/pedidos\/[a-z0-9-]+$/);
-  await admin.locator("form", { hasText: "Confirmar" }).locator("button[type=submit]").first().click();
-  await expect(admin.getByText("CONFIRMED", { exact: false }).first()).toBeVisible({ timeout: 30_000 });
-  const orderCode = (await admin.locator("h1, .page-head b").first().textContent())?.match(/ORD-\d+-\d+/)?.[0];
-  expect(orderCode, "código de pedido visible").toBeTruthy();
+  const orderFlash = await uiAction(
+    admin,
+    async () => undefined,
+    () => admin.locator("form", { hasText: "Confirmar" }).locator("button[type=submit]").first().click(),
+    (p) => p.locator("p.form-ok, p.form-error"),
+    /CONFIRMED/,
+  );
+  const orderCode = orderFlash.match(/ORD-\d+-\d+/)?.[0];
+  expect(orderCode, "código de pedido en flash").toBeTruthy();
 
   // ── 8) admin logística: crear envío desde el pedido ──
   await admin.goto("/admin/logistica");
+  await waitHydrated(admin);
   const select = admin.locator("select[name='orderId']");
-  await select.selectOption({ index: 1 }); // primera opción real (0 = placeholder)
-  await admin.locator("button", { hasText: "Crear envío" }).click();
-  await expect(admin.getByText(/SHT-\d+-\d+/).first()).toBeVisible({ timeout: 30_000 });
-  const shipmentCode = (await admin.getByText(/SHT-\d+-\d+/).first().textContent())?.match(/SHT-\d+-\d+/)?.[0];
+  const orderIdForShipment = await select.evaluate((el: HTMLSelectElement, code: string) => Array.from(el.options).find((o) => o.textContent?.includes(code))?.value ?? "", orderCode);
+  expect(orderIdForShipment, "pedido enviable en el select").toBeTruthy();
+  const shipmentFlash = await uiAction(
+    admin,
+    async () => {
+      await select.selectOption(orderIdForShipment);
+    },
+    () => admin.locator("button", { hasText: "Crear envío" }).click(),
+    (p) => p.locator("p.form-ok, p.form-error"),
+    /SHT-\d+-\d+/,
+  );
+  const shipmentCode = shipmentFlash.match(/SHT-\d+-\d+/)?.[0];
   expect(shipmentCode, "código de envío").toBeTruthy();
 
   // ── 9) admin finanzas: emitir factura (numeración anual RN-F01) ──
   await admin.goto("/admin/finanzas");
+  await waitHydrated(admin);
   const invSelect = admin.locator("select[name='orderId']");
   const orderIdForInvoice = await invSelect.evaluate((el: HTMLSelectElement, code: string) => Array.from(el.options).find((o) => o.textContent?.includes(code))?.value ?? "", orderCode);
-  await invSelect.selectOption(orderIdForInvoice);
-  await admin.locator("button", { hasText: "Emitir factura" }).click();
-  await expect(admin.getByText(/FAC-\d+-\d+/).first()).toBeVisible({ timeout: 30_000 });
-  const facCode = (await admin.getByText(/FAC-\d+-\d+/).first().textContent())?.match(/FAC-\d+-\d+/)?.[0];
-  expect(facCode, "código de factura").toBeTruthy();
-  const confirmThisInvoice = () => { console.error("FAC type:", typeof facCode, JSON.stringify(facCode)); return admin.locator(`div:has-text("${facCode}"):has(button:has-text("Confirmar"))`).last().locator("button", { hasText: "Confirmar" }).click(); };
+  expect(orderIdForInvoice, "pedido facturable en el select").toBeTruthy();
+  const invoiceFlash = await uiAction(
+    admin,
+    async () => {
+      await invSelect.selectOption(orderIdForInvoice);
+    },
+    () => admin.locator("button", { hasText: "Emitir factura" }).click(),
+    (p) => p.locator("p.form-ok, p.form-error"),
+    /emitida/,
+  );
+  const facCode = invoiceFlash.match(/FAC-\d+-\d+/)?.[0];
+  expect(facCode, "código de factura en flash").toBeTruthy();
 
   // ── 10) cliente: registrar pago parcial con referencia (RN-F02) ──
   await cust.goto(`/portal/facturas?r=${Date.now()}`);
-  await cust.waitForLoadState("networkidle");
-  await expect(cust.getByText(/FAC-\d+-\d+/).first()).toBeVisible({ timeout: 20_000 });
+  await waitHydrated(cust);
   const amountInput = cust.locator("input[name='amount']").first();
-  await amountInput.fill("1"); // pago parcial (RN-F02)
-  await expect(amountInput).toHaveValue("1"); // la hidratación puede resetear el defaultValue
-  await cust.locator("input[name='reference']").first().fill(`TRF-E2E-${stamp}`);
-  await cust.locator("button", { hasText: "Registrar pago" }).first().click();
-  const payFlash1 = cust.locator(".banner, .form-ok, .form-error");
-  await expect(payFlash1.getByText(/Pago PAG-\d+-\d+ registrado en PENDING/)).toBeVisible({ timeout: 30_000 });
-  const payCode1 = (await payFlash1.textContent())?.match(/PAG-\d+-\d+/)?.[0];
+  const flash1 = await uiAction(
+    cust,
+    async () => {
+      await amountInput.fill("1"); // pago parcial (RN-F02)
+      await expect(amountInput).toHaveValue("1"); // la hidratación puede resetear el defaultValue
+      await cust.locator("input[name='reference']").first().fill(`TRF-E2E-${stamp}`);
+    },
+    () => cust.locator("button", { hasText: "Registrar pago" }).first().click(),
+    anyFlash,
+    /Pago PAG-\d+-\d+ registrado en PENDING/,
+  );
+  const payCode1 = flash1.match(/PAG-\d+-\d+/)?.[0];
 
   // ── 11) admin: confirmar pago → PARTIALLY_PAID (saldo transaccional) ──
   await admin.goto("/admin/finanzas");
-  await admin.waitForLoadState("networkidle");
-  await admin.waitForTimeout(1200);
-  await admin.locator(`div:has-text("${payCode1}"):has(button:has-text("Confirmar"))`).last().locator("button", { hasText: "Confirmar" }).click();
-  await expect(admin.locator("p.form-ok, p.form-error")).toContainText("PARTIALLY_PAID", { timeout: 30_000 });
+  await waitHydrated(admin);
+  const flash11 = await uiAction(
+    admin,
+    async () => undefined,
+    () => admin.locator(`div:has-text("${payCode1}"):has(button:has-text("Confirmar"))`).last().locator("button", { hasText: "Confirmar" }).click(),
+    (p) => p.locator("p.form-ok, p.form-error"),
+    /PARTIALLY_PAID/,
+  );
+  expect(flash11, "saldo recalculado tras confirmación").toContain("saldo de factura:");
 
-  // ── 12) segundo pago por el saldo restante (vía servicio: la mecánica UI de
-  // registro/confirmación ya quedó demostrada en los pasos 10-11; aquí se busca
-  // el cierre contable: PAID con saldo exacto 0) ──
-  const invRow = await prisma.invoice.findUniqueOrThrow({ where: { code: facCode! }, select: { id: true, balance: true } });
-  const { registerPayment, confirmPayment } = await import("../../src/modules/finance/payments.service");
-  const adminUser = await prisma.user.findUniqueOrThrow({ where: { email: "admin@andinex.demo" } });
-  const svcCtx = { user: { id: adminUser.id, name: adminUser.name ?? "", email: adminUser.email }, roles: ["SUPER_ADMIN", "ADMIN"], companyId: null, companyName: null, companyStatus: null } as never;
-  const pay2 = await registerPayment(svcCtx, { invoiceId: invRow.id, amount: Number(invRow.balance), method: "BANK_TRANSFER", reference: `TRF-E2E-B-${stamp}` });
-  const done = await confirmPayment(svcCtx, pay2.id);
-  expect(done.invoiceStatus, "cierre contable exacto (RN-F01)").toBe("PAID");
-  expect(done.balance, "saldo exacto 0 tras pagos parciales").toBe(0);
+  // ── 12) cliente: segundo pago por el saldo restante → PAID exacto (RN-F01) ──
+  await cust.goto(`/portal/facturas?r=${Date.now()}`);
+  await waitHydrated(cust);
+  const invRow = await prisma.invoice.findUniqueOrThrow({ where: { code: facCode! }, select: { balance: true } });
+  const saldo = Number(invRow.balance);
+  expect(saldo, "saldo pendiente para el segundo pago").toBeGreaterThan(0);
+  const amountInput2 = cust.locator("input[name='amount']").first();
+  const flash12 = await uiAction(
+    cust,
+    async () => {
+      await amountInput2.fill(String(saldo));
+      await expect(amountInput2).toHaveValue(String(saldo));
+      await cust.locator("input[name='reference']").first().fill(`TRF-E2E-B-${stamp}`);
+    },
+    () => cust.locator("button", { hasText: "Registrar pago" }).first().click(),
+    anyFlash,
+    /Pago PAG-\d+-\d+ registrado en PENDING/,
+  );
+  const payCode2 = flash12.match(/PAG-\d+-\d+/)?.[0];
+
+  // ── 12b) admin confirma el segundo pago → saldo exacto 0 (RN-F01) ──
+  await admin.goto("/admin/finanzas");
+  await waitHydrated(admin);
+  const flash12b = await uiAction(
+    admin,
+    async () => undefined,
+    () => admin.locator(`div:has-text("${payCode2}"):has(button:has-text("Confirmar"))`).last().locator("button", { hasText: "Confirmar" }).click(),
+    (p) => p.locator("p.form-ok, p.form-error"),
+    /saldo de factura: 0/,
+  );
+  expect(flash12b, "cierre contable PAID").toContain("PAID");
 
   await cust.goto(`/portal/facturas?r=${Date.now()}`);
-  await cust.waitForLoadState("networkidle");
-  await cust.waitForTimeout(1200);
+  await waitHydrated(cust);
   await expect(cust.getByText("Todas tus facturas están al día", { exact: false })).toBeVisible({ timeout: 30_000 });
 
   // ── 13) el envío y sus eventos son visibles para el cliente (RN-L03) ──
   await cust.goto(`/portal/envios?r=${Date.now()}`);
-  await cust.waitForLoadState("networkidle");
+  await waitHydrated(cust);
   await expect(cust.getByText(shipmentCode!, { exact: false })).toBeVisible({ timeout: 20_000 });
 
   await adminCtx.close();

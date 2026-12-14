@@ -10,6 +10,10 @@ import { prisma } from "@/lib/prisma";
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: { enabled: true },
+  // F10: el rate limiting lo aplica nuestro wrapper del route handler
+  // (429 + Retry-After estándar por IP, src/lib/rate-limit.ts); el interno de
+  // better-auth devolvía 429 con otro formato de cabecera y lo adelantaba.
+  rateLimit: { enabled: false },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 días
     updateAge: 60 * 60 * 24, // refresca cada 24 h de uso
