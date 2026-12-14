@@ -16,8 +16,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return new Response(new Uint8Array(file.bytes), {
       headers: {
         "content-type": file.mime,
-        "content-disposition": `inline; filename="${encodeURIComponent(file.name)}"`,
+        // Fase 10 (auditoría): los archivos bajan SIEMPRE como adjunto — evita XSS
+        // por HTML/SVG subidos y servidos inline desde el mismo origen; nosniff
+        // impide que el navegador "adivine" un tipo ejecutable.
+        "content-disposition": `attachment; filename="${encodeURIComponent(file.name)}"`,
         "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff",
       },
     });
   } catch (e) {

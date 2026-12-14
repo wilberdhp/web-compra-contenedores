@@ -29,3 +29,14 @@ coverage/
 # postgres embebido de desarrollo
 .devdb/
 storage/
+
+# postgres local de desarrollo
+.pgdata
+.pgdata.log
+
+# playwright / backups (F10)
+test-results/
+playwright-report/
+backups/
+core
+*.core

@@ -29,7 +29,7 @@ export default async function QuotationDetailPage({
   try {
     q = await getQuotationView(ctx, id);
   } catch (e) {
-    if (e instanceof AppError && e.code === "NOT_FOUND") notFound();
+    if (e instanceof AppError && ["NOT_FOUND", "FORBIDDEN"].includes(e.code)) notFound(); // F10 IDOR: ajeno = inexistente
     throw e;
   }
 

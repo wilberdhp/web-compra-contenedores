@@ -26,7 +26,8 @@ export default async function OrderDetailPage({
   try {
     order = await getOrderDetailView(ctx, id);
   } catch (e) {
-    if (e instanceof AppError && e.code === "NOT_FOUND") notFound();
+    // F10 (IDOR): un pedido de otra empresa se comporta como inexistente (404 uniforme)
+    if (e instanceof AppError && ["NOT_FOUND", "FORBIDDEN"].includes(e.code)) notFound();
     throw e;
   }
 
