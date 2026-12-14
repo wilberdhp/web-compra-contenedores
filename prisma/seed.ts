@@ -365,6 +365,7 @@ async function main() {
   await seedDemoUsers();
   await seedCatalog();
   await seedInventory();
+  await seedLogistics();
 }
 
 main()
@@ -439,4 +440,43 @@ async function seedInventory() {
     }
   }
   console.log(`✓ Stock inicial: ${seededStock} fila(s) Stock con su movimiento IN de carga inicial`);
+}
+
+/** Fase 9: transportistas y tipos de estado de envío configurables (RN-L02). */
+async function seedLogistics() {
+  const carriers = [
+    { code: "MSC-001", name: "MSC Mediterráneo", mode: "SEA" as const, email: "operaciones@msc-demo.com", phone: "+507 6001-1000" },
+    { code: "MAER-002", name: "Maersk Line Pacífico", mode: "SEA" as const, email: "booking@maersk-demo.com", phone: "+57 601 9002-000" },
+    { code: "AER-003", name: "AeroCargo Andina", mode: "AIR" as const, email: "carga@aerocargo-demo.com", phone: "+507 6003-3000" },
+  ];
+  let newCarriers = 0;
+  for (const c of carriers) {
+    const existing = await prisma.carrier.findUnique({ where: { code: c.code } });
+    if (!existing) {
+      await prisma.carrier.create({ data: c });
+      newCarriers += 1;
+    }
+  }
+  console.log(`✓ Logística: ${newCarriers} transportista(s) nuevo(s) (si ya existían, se conservan)`);
+
+  const statusTypes: Array<{ code: string; label: string; sortOrder: number }> = [
+    { code: "PREPARATION", label: "Preparación", sortOrder: 0 },
+    { code: "CONSOLIDATION", label: "Consolidación", sortOrder: 1 },
+    { code: "LOADING", label: "Carga", sortOrder: 2 },
+    { code: "DEPARTURE", label: "Salida", sortOrder: 3 },
+    { code: "IN_TRANSIT", label: "En tránsito", sortOrder: 4 },
+    { code: "PORT_ARRIVAL", label: "Llegada al puerto", sortOrder: 5 },
+    { code: "CUSTOMS", label: "Despacho aduanero", sortOrder: 6 },
+    { code: "RELEASED", label: "Liberado", sortOrder: 7 },
+    { code: "LOCAL_DELIVERY", label: "Entrega local", sortOrder: 8 },
+    { code: "DELIVERED", label: "Entregado", sortOrder: 9 },
+  ];
+  for (const t of statusTypes) {
+    await prisma.shipmentStatusType.upsert({
+      where: { code: t.code as never },
+      update: { label: t.label, sortOrder: t.sortOrder },
+      create: { code: t.code as never, label: t.label, sortOrder: t.sortOrder },
+    });
+  }
+  console.log(`✓ Tipos de estado de envío: ${statusTypes.length} (flujo configurable RN-L02)`);
 }

@@ -73,7 +73,6 @@ async function lockStock(tx: Tx, productId: string, warehouseId: string, locatio
  * transacción del llamador; si no, abre una propia.
  */
 export async function recordStockMovement(ctx: SessionContext, input: StockMovementInput, tx?: Tx): Promise<void> {
-  const client = tx ?? prisma;
   if (input.quantity <= 0) throw new AppError("BUSINESS_RULE", "La cantidad del movimiento debe ser positiva.");
   if (input.type === "TRANSFER" && !input.toWarehouseId) {
     throw new AppError("BUSINESS_RULE", "Una transferencia exige almacén destino.");

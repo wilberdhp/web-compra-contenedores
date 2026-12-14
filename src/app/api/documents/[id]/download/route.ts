@@ -22,7 +22,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     });
   } catch (e) {
     if (e instanceof AppError) {
-      return new Response(e.message, { status: e.status });
+      // Criterio F9 / RN-D02: cualquier fallo de acceso o existencia → 404 uniforme,
+      // sin revelar si el documento existe para otra empresa.
+      return new Response("Documento no disponible.", { status: 404 });
     }
     return new Response("Error interno", { status: 500 });
   }
