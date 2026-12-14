@@ -28,6 +28,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/precios", "💲", "Listas de precios"],
     ["/admin/clientes", "🏢", "Clientes"],
     ["/admin/usuarios", "👥", "Usuarios y permisos"],
+    ["/admin/compras", "🛒", "Compras"],
+    ["/admin/inventario", "📊", "Inventario"],
     ["/admin/auditoria", "🔍", "Auditoría"],
     ["/admin/pedidos", "📦", "Pedidos"],
     ["/admin/cotizaciones", "🧾", "Cotizaciones"],

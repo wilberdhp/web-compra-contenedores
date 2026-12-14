@@ -364,6 +364,7 @@ async function main() {
   await seedCompanies();
   await seedDemoUsers();
   await seedCatalog();
+  await seedInventory();
 }
 
 main()
@@ -374,3 +375,68 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+/** Fase 8: almacenes con ubicaciones y carga inicial de stock (siempre vía StockMovement IN, RN-I01). */
+async function seedInventory() {
+  const admin = await prisma.user.findUnique({ where: { email: "admin@andinex.demo" } });
+  if (!admin) throw new Error("Falta el usuario admin@andinex.demo para los movimientos de carga inicial.");
+
+  const warehouses = [
+    { code: "ALM-PTY", name: "Centro de Distribución Panamá", country: "Panamá", city: "Panamá", address: "Zona Libre de Colón, Galpones 12-14" },
+    { code: "ALM-BOG", name: "Centro de Distribución Bogotá", country: "Colombia", city: "Bogotá", address: "Zona Franca Bogotá, Bodega 45" },
+  ];
+  const warehouseIds: Record<string, string> = {};
+  for (const w of warehouses) {
+    const existing = await prisma.warehouse.findUnique({ where: { code: w.code } });
+    if (existing) {
+      warehouseIds[w.code] = existing.id;
+      continue;
+    }
+    const created = await prisma.warehouse.create({ data: w });
+    warehouseIds[w.code] = created.id;
+    for (const code of ["A-01-A", "A-02-B", "B-01-A"]) {
+      await prisma.warehouseLocation.create({ data: { warehouseId: created.id, code, capacityM3: 180 } });
+    }
+  }
+  console.log("✓ Inventario: 2 almacenes con ubicaciones A/B (si ya existían, se conservan)");
+
+  const locations = await prisma.warehouseLocation.findMany({ where: { warehouseId: { in: Object.values(warehouseIds) }, code: "A-01-A" } });
+  const locByWarehouse: Record<string, string | null> = {};
+  for (const l of locations) locByWarehouse[l.warehouseId] = l.id;
+
+  const products = await prisma.product.findMany({ where: { status: "ACTIVE" }, select: { id: true, sku: true } });
+  const supplierProducts = await prisma.supplierProduct.findMany({ select: { productId: true, purchasePrice: true } });
+  const costByProduct = new Map(supplierProducts.map((sp) => [sp.productId, Number(sp.purchasePrice)]));
+
+  // Cantidades iniciales deterministas por almacén (los primeros 8 productos en ambos almacenes).
+  const initialPlan: Array<{ whCode: string; qty: number }> = [
+    { whCode: "ALM-PTY", qty: 120 }, { whCode: "ALM-BOG", qty: 60 },
+  ];
+  let seededStock = 0;
+  for (const [idx, product] of products.slice(0, 8).entries()) {
+    for (const plan of initialPlan) {
+      const warehouseId = warehouseIds[plan.whCode]!;
+      const qty = plan.qty - idx * 10; // 120,110,...  y 60,50,...
+      const exists = await prisma.stock.findFirst({ where: { productId: product.id, warehouseId } });
+      if (exists || qty <= 0) continue;
+      const unitCost = costByProduct.get(product.id) ?? 0;
+      await prisma.$transaction(async (tx) => {
+        await tx.stock.create({
+          data: {
+            productId: product.id, warehouseId, locationId: locByWarehouse[warehouseId] ?? null,
+            quantityOnHand: qty, quantityReserved: 0, quantityDamaged: 0,
+          },
+        });
+        await tx.stockMovement.create({
+          data: {
+            productId: product.id, warehouseId, toLocationId: locByWarehouse[warehouseId] ?? null,
+            type: "IN", referenceType: "MANUAL", referenceId: null,
+            quantity: qty, unitCost, reason: "Carga inicial de inventario (Fase 8)", userId: admin.id,
+          },
+        });
+      });
+      seededStock += 1;
+    }
+  }
+  console.log(`✓ Stock inicial: ${seededStock} fila(s) Stock con su movimiento IN de carga inicial`);
+}

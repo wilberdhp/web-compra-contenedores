@@ -6,6 +6,7 @@ import { AppError } from "@/lib/errors";
 import type { OrderStatus } from "@prisma/client";
 import { notifyCompany, notifyAdmins } from "@/modules/notifications/service";
 import { writeAudit } from "@/modules/audit/service";
+import { releaseOrderReservations, reserveOrderStock } from "@/modules/inventory/service";
 
 /**
  * Máquina de estados de pedidos (RN-O01…O05) — la tabla de transiciones de
@@ -151,6 +152,10 @@ export async function transitionOrder(ctx: SessionContext, orderId: string, to: 
   if (TERMINALS.includes(to) && to !== "DELIVERED" && (!note || note.trim().length < 5)) {
     throw new AppError("BUSINESS_RULE", "Las transiciones a REJECTED/CANCELLED requieren un motivo (mínimo 5 caracteres).");
   }
+
+  // RN-I04: reservar stock propio al confirmar; liberar al cancelar
+  if (to === "CONFIRMED") await reserveOrderStock(orderId);
+  if (to === "CANCELLED") await releaseOrderReservations(orderId);
 
   await prisma.$transaction(async (tx) => {
     await tx.order.update({ where: { id: orderId }, data: { status: to } });
