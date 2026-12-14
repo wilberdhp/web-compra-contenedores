@@ -27,6 +27,7 @@ Aplicación web Full Stack (Next.js + TypeScript + PostgreSQL + Prisma + Better 
 | `fase-1-analisis-arquitectura` | Fase 1 | Análisis, arquitectura, modelo de datos, reglas de negocio, API, UI/UX, roadmap + prototipo navegable |
 | `fase-2-infraestructura-autenticacion` | Fase 2 | Scaffold Next.js + TS estricto, Better Auth, RBAC, layouts de las 3 áreas, middleware, migración inicial, Docker |
 | `fase-3-catalogo-comercial` | Fase 3 | CRUD de catálogo (productos/categorías/marcas/proveedores), unidades comerciales, listas de precios RN-C06, visibilidad RN-C08, catálogo público con filtros + fichas |
+| `fase-4-portal-b2b` | Fase 4 | Registro de empresa (PENDING) + aprobación admin, aislamiento anti-IDOR con pruebas, perfil/contactos/direcciones, dashboard con KPIs reales, carrito persistente RN-K01…K04 |
 
 ## Ejecutar en local (con Bun)
 
@@ -45,13 +46,15 @@ bun run db:seed                 # RBAC + empresas + 14 productos demo + listas d
 bun run dev                     # http://localhost:3000
 ```
 
-**Usuarios demo** (tras el seed): `admin@andinex.demo` (rol ADMIN) y `cliente@andinex.demo` (rol CUSTOMER en Comercial Andina, con Lista Andina −3 %), clave `Andinex#2026`.
+**Usuarios demo** (tras el seed): `admin@andinex.demo` (rol ADMIN), `cliente@andinex.demo` (CUSTOMER en Comercial Andina, aprobada, con Lista Andina −3 %) y `pendiente@andinex.demo` (CUSTOMER en Importadora del Valle, empresa **PENDING** para probar la aprobación), clave `Andinex#2026`.
 
 Verificaciones: `bun run typecheck` · `bun run lint` · `bun run test` · `bun run build`. La app completa en producción: `docker compose up --build app` (perfil `full`).
 
 **Criterios de aceptación cumplidos (Fase 2):** registro/login sobre PostgreSQL con Better Auth; RBAC con wildcard para SUPER_ADMIN y matriz por rol (tests); **403 real en servidor** para un usuario solo-CUSTOMER que accede a `/admin`; middleware con comprobación barata de cookie; layouts de las tres áreas con estados vacíos.
 
 **Criterios de aceptación cumplidos (Fase 3):** CRUD completo de catálogo con borrado lógico (RN-C09); búsqueda FTS con índices GIN + filtros combinables con índices FK/precio (migración 0002); resolución de precio RN-C06 **verificada en servidor y en vivo** (lista CUSTOMER de Comercial Andina aplica −3 %: 9,80 → 9,51); visibilidad RN-C08 cambiante desde administración sin tocar código (anónimo ve «Precio a consultar»); snapshots intactos (los ítems históricos no se pierden al archivar productos); tabla de unidades comerciales con equivalencias, volumen y peso en la ficha.
+
+**Criterios de aceptación cumplidos (Fase 4):** registro de usuario + empresa con datos fiscales que queda **PENDING** y se aprueba/rechaza desde `/admin/clientes` (permiso `companies.approve`, 403 real); **aislamiento por empresa verificado con pruebas** (`tests/isolation.test.ts`: usuario de la empresa A no accede a recursos de la B, roles internos sí); carrito **persistente en BD** que sobrevive la sesión (RN-K01, un carrito ACTIVE por usuario); mínimos RN-C04 y disponibilidad/moneda **validados en servidor campo a campo** (RN-K03, comprobado en vivo contra BD con `scripts/test-cart-live.ts`); totales/IVA/volumen/peso calculados en servidor (RN-K02); perfil de empresa con contactos y direcciones ABM + predeterminada (RF-15/16); dashboard del cliente con KPIs reales.
 
 ## Especificaciones (Fase 1)
 

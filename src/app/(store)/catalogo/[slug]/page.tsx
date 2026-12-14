@@ -7,6 +7,9 @@ import { estimatedLeadTime, getProductDetail } from "@/modules/catalog/queries";
 import { formatMoney, formatNumber } from "@/lib/money";
 import { ProductThumb } from "@/components/product-card";
 import { UnitsTable, type UnitRow } from "@/components/units-table";
+import { addToCart } from "@/modules/cart/actions";
+
+const UNIT_LABEL: Record<string, string> = { UNIT: "Unidad", BOX: "Caja", PACKAGE: "Paquete", BULK: "Bulto" };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -33,7 +36,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         id: u.id, unitType: u.unitType, label: u.label, unitsPerUnit: u.unitsPerUnit,
         price: String(u.price), volumeM3: String(u.volumeM3), weightKg: String(u.weightKg),
         isDefault: u.isDefault,
-        resolved: resolved ? { amount: resolved.amount, currencyCode: resolved.currencyCode } : null,
+        // el monto resuelto es por unidad base → precio de la unidad comercial = × equivalencia
+        resolved: resolved ? { amount: resolved.amount * u.unitsPerUnit, currencyCode: resolved.currencyCode } : null,
       };
     }),
   );
@@ -95,11 +99,30 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           {product.description ? <p className="mt-4 text-sm leading-relaxed text-muted">{product.description}</p> : null}
 
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <Link href="/portal" className="btn btn-primary">🛒 Agregar al carrito (Fase 4)</Link>
-            <Link href="/contacto" className="btn btn-ghost">Solicitar cotización</Link>
-          </div>
-          <p className="mt-2 text-xs text-muted">El carrito mayorista y la compra por volumen se activan en la Fase 4–5.</p>
+          {product.availableForOrder ? (
+            <form action={addToCart} className="panel mt-5 grid gap-3">
+              <b className="text-[15px]">Agregar al carrito mayorista</b>
+              <input type="hidden" name="productId" value={product.id} />
+              <input type="hidden" name="back" value={`/catalogo/${product.slug}`} />
+              <div className="flex flex-wrap gap-2">
+                <select name="unitType" className="rounded-sm border border-line px-2.5 py-2 text-sm" defaultValue={product.units.find((u) => u.isDefault)?.unitType ?? "UNIT"}>
+                  {product.units.map((u) => (
+                    <option key={u.id} value={u.unitType}>{u.label || UNIT_LABEL[u.unitType]} · {u.unitsPerUnit} uds</option>
+                  ))}
+                </select>
+                <input name="quantity" type="number" min="1" step="1" defaultValue={1} className="w-24 rounded-sm border border-line px-2.5 py-2 text-sm" aria-label="Cantidad" />
+                <button className="btn btn-primary" type="submit">🛒 Agregar al carrito</button>
+              </div>
+              <p className="text-xs text-muted">
+                Mínimo de compra: {String(product.minOrderQty)} {minUnitLabel} — validado en servidor (RN-C04).
+                {ctx ? null : " Necesitas iniciar sesión para comprar."}
+              </p>
+            </form>
+          ) : (
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link href="/contacto" className="btn btn-ghost">Solicitar cotización</Link>
+            </div>
+          )}
         </div>
       </div>
 

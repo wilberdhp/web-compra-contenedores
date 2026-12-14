@@ -156,6 +156,7 @@ async function seedDemoUsers() {
   const demo = [
     { email: "admin@andinex.demo", name: "Ana Ríos", role: "ADMIN" as const, companyId: null as string | null },
     { email: "cliente@andinex.demo", name: "Carlos Mendoza", role: "CUSTOMER" as const, companyId: "c1" },
+    { email: "pendiente@andinex.demo", name: "Jorge Paredes", role: "CUSTOMER" as const, companyId: "c3" },
   ];
   for (const d of demo) {
     let userId: string;
