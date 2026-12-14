@@ -91,6 +91,7 @@ enum OrderStatus {
   DRAFT
   SUBMITTED
   UNDER_REVIEW
+  PENDING_INFO
   QUOTED
   PENDING_ACCEPTANCE
   CONFIRMED
@@ -100,7 +101,6 @@ enum OrderStatus {
   DELIVERED
   REJECTED
   CANCELLED
-  PENDING_INFO
 }
 
 enum QuotationStatus {

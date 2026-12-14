@@ -28,3 +28,4 @@ coverage/
 
 # postgres embebido de desarrollo
 .devdb/
+storage/

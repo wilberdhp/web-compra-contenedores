@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
+import { unreadCount } from "@/modules/notifications/service";
 import { SignOutButton } from "@/components/sign-out-button";
 
 /**
@@ -8,14 +9,16 @@ import { SignOutButton } from "@/components/sign-out-button";
  */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireSession("/portal");
+  const unread = await unreadCount(ctx);
 
-  const links: Array<[string, string, string]> = [
+  const links: Array<[string, string, string, number?]> = [
     ["/portal", "📊", "Dashboard"],
     ["/portal/carrito", "🛒", "Carrito mayorista"],
     ["/portal/contenedores", "🚢", "Contenedores comerciales"],
-    ["/portal/empresa", "🏢", "Mi empresa"],
     ["/portal/pedidos", "📦", "Pedidos"],
     ["/portal/cotizaciones", "🧾", "Cotizaciones"],
+    ["/portal/notificaciones", "🔔", "Notificaciones", unread],
+    ["/portal/empresa", "🏢", "Mi empresa"],
     ["/portal/envios", "🚚", "Seguimiento (F9)"],
     ["/portal/facturas", "💳", "Facturas (F9)"],
   ];
@@ -28,9 +31,12 @@ export default async function PortalLayout({ children }: { children: React.React
           Andinex
         </div>
         <div className="grp">Mi empresa</div>
-        {links.map(([href, icon, label]) => (
+        {links.map(([href, icon, label, badge]) => (
           <Link key={href} href={href}>
             <span aria-hidden>{icon}</span> {label}
+            {badge ? (
+              <span className="ml-1.5 inline-grid min-w-[1.35rem] place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-[#241703]">{badge}</span>
+            ) : null}
           </Link>
         ))}
         <div className="grp">Cuenta</div>
