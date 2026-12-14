@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { formatMoney, formatNumber } from "@/lib/money";
 import { getCartView } from "@/modules/cart/service";
 import { clearCartAction, removeCartItem, updateCartItem } from "@/modules/cart/actions";
+import { requestQuotationFromCartAction, submitCartOrderAction } from "@/modules/conversions/actions";
 import { AdminAlerts } from "@/components/admin/alerts";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -19,6 +21,10 @@ export default async function CartPage({
   const sp = await searchParams;
   const ctx = await requireSession("/portal/carrito");
   const cart = await getCartView(ctx);
+  const addresses = await prisma.address.findMany({
+    where: { companyId: ctx.companyId ?? "—" }, orderBy: [{ isDefault: "desc" }, { city: "asc" }],
+  });
+  const idempotencyKey = crypto.randomUUID();
 
   return (
     <>
@@ -102,9 +108,31 @@ export default async function CartPage({
               <div className="flex justify-between text-xs text-muted"><dt>Peso total</dt><dd className="num">{formatNumber(cart.totals.weightKg, 3)} kg</dd></div>
             </dl>
             <p className="mt-3 text-xs text-muted">
-              Los precios por volumen se recalculan en servidor según tu lista asignada (RN-C06). La conversión a pedido o
-              cotización llega en la Fase 5.
+              Los precios por volumen se recalculan en servidor según tu lista asignada (RN-C06).
             </p>
+
+            {/* Conversiones RN-K04: idempotentes por Idempotency-Key generada al renderizar el formulario */}
+            <div className="mt-4 border-t border-line pt-4">
+              <b className="text-[15px]">Conversión</b>
+              <form action={requestQuotationFromCartAction} className="mt-3">
+                <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+                <button className="btn btn-ghost w-full" type="submit" disabled={!cart.convertible}>🧾 Solicitar cotización</button>
+              </form>
+              <form action={submitCartOrderAction} className="mt-3 grid gap-2">
+                <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+                <select name="deliveryAddressId" className="rounded-sm border border-line px-2.5 py-2 text-sm" defaultValue={addresses.find((a) => a.isDefault)?.id ?? ""}>
+                  <option value="">Sin dirección de entrega</option>
+                  {addresses.map((a) => <option key={a.id} value={a.id}>{a.label ?? "Dirección"} — {a.city} ({a.country})</option>)}
+                </select>
+                <textarea name="customerNotes" placeholder="Notas para el pedido (opcional)" rows={2} className="rounded-sm border border-line px-2.5 py-2 text-sm" />
+                <button className="btn btn-primary w-full" type="submit" disabled={!cart.convertible}>📦 Convertir en pedido</button>
+              </form>
+              {!cart.convertible ? (
+                <p className="mt-2 text-xs text-warn">Resolvé los avisos de arriba para habilitar la conversión (RN-K03).</p>
+              ) : (
+                <p className="mt-2 text-xs text-muted">Ambas acciones validan todo en servidor y son idempotentes (RN-K04): el carrito queda CONVERTED y se crea uno nuevo al volver a comprar.</p>
+              )}
+            </div>
           </aside>
         </div>
       )}

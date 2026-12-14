@@ -12,10 +12,10 @@ export default async function PortalLayout({ children }: { children: React.React
   const links: Array<[string, string, string]> = [
     ["/portal", "📊", "Dashboard"],
     ["/portal/carrito", "🛒", "Carrito mayorista"],
+    ["/portal/contenedores", "🚢", "Contenedores comerciales"],
     ["/portal/empresa", "🏢", "Mi empresa"],
-    ["/portal/pedidos", "📦", "Pedidos (F6)"],
-    ["/portal/cotizaciones", "🧾", "Cotizaciones (F6)"],
-    ["/portal/contenedores", "🚢", "Contenedores (F5)"],
+    ["/portal/pedidos", "📦", "Pedidos"],
+    ["/portal/cotizaciones", "🧾", "Cotizaciones"],
     ["/portal/envios", "🚚", "Seguimiento (F9)"],
     ["/portal/facturas", "💳", "Facturas (F9)"],
   ];

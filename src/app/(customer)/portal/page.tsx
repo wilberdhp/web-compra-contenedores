@@ -16,11 +16,14 @@ export default async function PortalDashboard({
   const sp = await searchParams;
   const ctx = await requireSession("/portal");
 
-  const [cartItems, cart, contacts, addresses] = await Promise.all([
+  const [cartItems, cart, contacts, addresses, quotations, orders, containers] = await Promise.all([
     countCartItems(ctx.user.id),
     getCartView(ctx),
     prisma.contact.count({ where: { companyId: ctx.companyId ?? "—" } }),
     prisma.address.count({ where: { companyId: ctx.companyId ?? "—" } }),
+    prisma.quotation.count({ where: { companyId: ctx.companyId ?? "—" } }),
+    prisma.order.count({ where: { companyId: ctx.companyId ?? "—" } }),
+    prisma.customerContainer.count({ where: { companyId: ctx.companyId ?? "—", status: { in: ["DRAFT", "SENT"] } } }),
   ]);
 
   const statusBadge =
@@ -34,9 +37,9 @@ export default async function PortalDashboard({
 
   const KPIS: Array<[string, string, string, string]> = [
     ["🛒", "Unidades en el carrito", String(cartItems), cart.lines.length > 0 ? `/portal/carrito` : "/catalogo"],
-    ["🧾", "Cotizaciones", "—", "/portal/cotizaciones"],
-    ["📦", "Pedidos", "—", "/portal/pedidos"],
-    ["🚢", "Contenedores comerciales", "—", "/portal/contenedores"],
+    ["🧾", "Cotizaciones", String(quotations), "/portal/cotizaciones"],
+    ["📦", "Pedidos", String(orders), "/portal/pedidos"],
+    ["🚢", "Contenedores activos", String(containers), "/portal/contenedores"],
     ["🚚", "Envíos", "—", "/portal/envios"],
     ["💳", "Facturas", "—", "/portal/facturas"],
   ];

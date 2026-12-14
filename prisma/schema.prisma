@@ -794,6 +794,19 @@ model CartItem {
   @@index([cartId])
 }
 
+/// RN-K04: conversiones idempotentes por Idempotency-Key (carrito/contenedor → pedido/cotización).
+model IdempotencyRecord {
+  id         String   @id @default(uuid())
+  scope      String // CART_TO_ORDER | CONTAINER_TO_ORDER | CART_TO_QUOTATION | CONTAINER_TO_QUOTATION
+  key        String
+  resultId   String // id del pedido/cotización resultante
+  resultCode String // código legible (ORD-2026-…, COT-2026-…)
+  createdAt  DateTime @default(now())
+
+  @@unique([scope, key])
+  @@index([scope, resultId])
+}
+
 model Order {
   id                String      @id @default(uuid())
   code              String      @unique // ORD-2026-00001

@@ -14,3 +14,8 @@ export function formatNumber(value: Prisma.Decimal | number | string, decimals =
   const n = typeof value === "object" && value !== null ? Number(value) : Number(value);
   return new Intl.NumberFormat("es", { maximumFractionDigits: decimals }).format(n);
 }
+
+export function formatDate(value: Date | string | null | undefined): string {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("es", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+}
